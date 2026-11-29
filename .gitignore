@@ -26,3 +26,6 @@ course/
 # Secrets: never commit these
 .env
 .env.*
+
+# Reference photos: many are not ours to share. Credits are in reference/photos.md
+reference/photos/
