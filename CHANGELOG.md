@@ -2,6 +2,10 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-11-29
+- Avian review of the Mont Blanc ptarmigan findings (`research/reviews/avian-2026-11-25.md`) with its checker report (`reviews/checks/avian-2026-11-25-check.md`).
+- `data/data.json` home ground now says Col de Balme. Decision: numbers with no stated method and general species descriptions stay in the notes, not in `data.json`.
+
 ## 2026-11-25
 - Research: rock ptarmigan in and around Mont Blanc (`research/findings/2026-11-25-mont-blanc-ptarmigan.md`), sources S57 to S75, Novoa et al. 2014 saved in `research/sources/`.
 - Decisions: the bird's world in vertical layers (low ground to watch change, the pass as home, the Tour moraines in late summer), and human changes as time markers that move the bird. Molt left open.
