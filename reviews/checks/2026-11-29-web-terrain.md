@@ -84,3 +84,72 @@ The scene loads fast, has no script errors, the clock, slider, future dialog, hi
 - Real key presses (Shift+W, A, Z) for walking and zoom; slider set by script with an input event; dialog buttons clicked.
 - Licence wording read from the Copernicus Data Space COP-DEM page, the OSMF attribution guidelines, the swisstopo terms of use page and the Licence Ouverte 2.0 PDF (data.gouv.fr).
 - Screenshots and scripts are in the session scratchpad, not the repo.
+
+---
+
+## Re-check, 29 Nov 2026 (later): quiet screen, band toggle, map key, treeline tint
+
+**Result: FAIL** (1 blocker, 2 should fix, 6 minor)
+
+On `main` at `83b1269`, uncommitted changes in `web/` (`README.md`, `index.html`, `src/main.js`, `src/terrain.js`, `style.css`). Checked against the files only. Nothing in the repo was changed.
+
+The quiet screen works: corner shows only year, height and (after today) the future with "(not yet sourced)". Every number is one click away in the drawer with a PLACEHOLDER tag. The B key and the button toggle the band and the band key. Treeline tint values follow `data.json` year by year. Credits now come from `info.json` and include the IGN dates and the ODbL link. No script errors. The blocker: the forest tint is drawn on the far mountains too, while the screen says "near home only", and whether it shows at all depends on which shader Three.js happens to compile first.
+
+### Findings
+
+| # | Item | File and line | Problem | Severity |
+|---|---|---|---|---|
+| R1 | Forest tint drawn on all three meshes, not near and core only | `web/src/terrain.js` 65-94, 106; shown as wrong on screen at `web/index.html` 62, also `web/README.md` 40 | `drawTreeline` only changes the shader text inside the `onBeforeCompile` closure. Three.js reuses a compiled shader when `customProgramCacheKey()` matches, and by default that key is the function's source text, which is the same for all three materials. Tested in the browser: `terrain_core`, `terrain_far` and `terrain_near` all use program 0 and its fragment code contains the forest lines. A render with the treeline set to 3,500 m against no treeline changes pixels out to the horizon, far range included. So the far photo (today's forest and ice) gets dark green below the line, and the drawer legend "near home only" is false. If the far material ever compiles first, no level gets forest at all | blocker |
+| R2 | Every surface below the line is painted as forest | `web/src/terrain.js` 80-85; key text `web/index.html` 32 | The tint covers valley floors, villages, rivers, cliffs and scree below the treeline value, and once the line rises it paints over the neutral home-glacier patches too (2100 business as usual: 2,398 m, above parts of the Glacier du Tour and Trient patches). "Dark green: forest below this year's treeline" reads as continuous forest everywhere below the line. Numbers are labelled placeholder, but the picture makes a stronger claim than any treeline value can. Needs either a "could hold forest" mask or key wording that says the tint marks the height of the treeline, not where trees stand | should fix |
+| R3 | Straight seam once R1 is fixed | `web/src/terrain.js` 19 (`TREELINE_LEVELS`) | The core grid edge is a 8 km square. Sampled every 50 m from the far grid: 57% of its 32 km edge is below 2,000 m (1850 placeholder), 71% below 2,398 m (2100 business as usual). Where the tint stops at the core edge, a ruled line will run across those slopes. Caitlin asked for no straight seams on the glaciers (decision 2026-11-29); the same probably applies here, but that is her call | should fix |
+| R4 | Band key wording stronger than the data | `web/index.html` 33 | "the heights where you, a rock ptarmigan, can live this year" states a habitat fact; the band is a placeholder pair of heights. "(placeholder numbers)" is there, which is honest, but "your habitat band this year" would not overstate | minor |
+| R5 | Drawn treeline is not the data value | `web/src/terrain.js` 82-83; `web/src/hud.js` 45 | The edge wanders by up to 25 m (18 + 7) and fades from 12 m below to 6 m above, so forest is drawn anywhere from about 37 m below to 31 m above the value. The bird line compares against the exact value, so the bird can stand on green ground and read "Inside your habitat band", or on bare ground and read "Below the treeline". A look choice, fine for now, but the gap is as big as real decade-scale treeline change, so it matters once real values arrive | minor |
+| R6 | Key swatches do not match the ground | `web/index.html` 32-33, 62-63; `web/src/terrain.js` 17-18, 22-23 | Swatch colours are typed into the HTML as pure `#2f4a2b` and `#e0a23a`; on the ground they are mixed into the photo at 60% and 22%, so the amber reads brown. The colours also live in two places and can drift | minor |
+| R7 | OSM credit wording typed in, not read from the data | `web/src/main.js` 49 | Rest of the credits come from `info.json`; OSM is hard-coded as "Map data", while `info.json` `credits.openstreetmap` says "Mask of today's human features and the pass location". ODbL and the link are now there, so the licence is met | minor |
+| R8 | Keyboard rough edges | `web/src/main.js` 103-107; `web/style.css` 42-48; `web/src/hud.js` 69-73 | Works by keyboard: Tab reaches About and the band toggle, Enter opens the drawer, Escape closes it and returns focus, the dialog opens with focus on the first future and Tab plus Enter picks one, B works when a button has focus. Rough edges: opening the drawer leaves focus on About (drawer content comes after the band button in tab order); the event box "Read more" stays in the tab order after the box fades to opacity 0, an invisible focus stop | minor |
+| R9 | Small overlaps | `web/style.css` 95, 216-220 | At 1024 x 768 the event box (x 327-697) and the band key (x 688-1008) overlap by 9 px. At 1280 x 720 the open drawer covers the end of the keys line. Nothing labelled as placeholder is hidden | minor |
+
+### Still open from the first check
+
+| First check # | State now |
+|---|---|
+| 1 Far mesh above the walkable ground | Fixed. 39 test spots across the core outside the near patch hit the far mesh at all (it is cut where core covers), and none sits above the bird's ground by more than 0.5 m |
+| 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13 | Fixed: "Below the treeline" wording; drawer says snow is not drawn; "Placeholder numbers, stand-in bird" plus "Every number here is a placeholder"; photo dates and "today's ice and forest in every year, 1850 included"; IGN products and dates; ODbL with link; notice no longer cut at 1024 x 768; `fetchOk` and size check on the grids; credits 12 px in the drawer, read from `info.json`; bird size comment now 31 to 38 cm with S72, S74 |
+| 10 Bird height has no status | Still open (corner "2,202 m" has no tag; the drawer line carries the band's status) | 
+| 14 Band tint over the whole 36 km world | Still open, now only when zoomed out or toggled |
+| 15, 16, 17 | Unused `slope.js`, `trees.js`, `massif.js`, `trail.js`, `traces.js`, `metaNumber` still in place; `data.json` meta still says SPIKE MODE, `updated` 2026-11-23; `web/README.md` now current apart from R1 |
+| 18 | Clock loops and the 30 s auto choice now work (measured 29.5 s, alternates by loop: loop 1 picked business as usual). Still open: page title "Ptarmigan spike" (`web/index.html` 6), the 1821 event never shows, `favicon.ico` 404 |
+
+### Honesty check
+
+| Question | Finding |
+|---|---|
+| Single weather event used as evidence? | No |
+| Overstated certainty? | Yes, mildly: the forest tint fills every surface below the line (R2) and the band key says "can live" (R4). Both are labelled placeholder |
+| Regional mixed with local without saying so? | Yes through R1: a local placeholder treeline is painted over the far range's real photo of today's forest and ice, and the legend says it is near home only |
+| Projections name their study? | No study yet; corner and dialog say "(not yet sourced)" and "No study is linked yet". Honest |
+| Placeholders visible as placeholders? | Yes. Notice line, key ("placeholder numbers" on both rows), drawer note and a PLACEHOLDER tag on every value; the trail scenario shows as "a possible future" |
+| Treeline tint claims real data? | No. Key and drawer both say placeholder numbers. Treeline change is not credited to any cause on screen |
+
+### Treeline tint against data.json
+
+| Year (future) | `data.json` | Tint uniform read in the browser |
+|---|---|---|
+| 1850, 1900, 1950 | 2,000 | 2,000 |
+| 2003 | 2,000 | 2,000 |
+| 2026 | 2,100 | 2,100 |
+| 2040 (usual) | 2,100 to 2,200, blended | 2,158 |
+| 2050 (usual) | 2,200 | 2,200 |
+| 2075 (usual) | 2,200 to 2,400, blended | 2,300 |
+| 2099.5 (usual) | 2,400 at 2100 | 2,398 |
+| After the loop | 2,000 | 2,000 |
+
+### How I tested
+
+- Read `CLAUDE.md`, `docs/decisions.md` (including today's uncommitted rows), `git diff web/`, every file in `web/src/` in use, `data/data.json`, `world/exports/terrain_heights/info.json` and the node, mesh and material names inside `terrain.glb`.
+- Headless Chrome (puppeteer-core) on http://127.0.0.1:8790/web/index.html at 1280 x 720 and 1024 x 768. For the test only, the browser was served copies of `main.js` and `terrain.js` with one line each exposing the scene objects and the treeline and band uniforms; the repo files were not changed. Each reading waited two animation frames so the render had caught up.
+- Real key presses for B, Z, Tab, Enter and Escape; the band button clicked; years set through the clock's own `setYear`.
+- Shader check: for each terrain mesh, read the program the renderer had bound and searched its fragment source for the forest code.
+- Seam check: renders with the treeline forced to none, 2,000, 2,398 and 3,500 m, compared pixel by pixel; core edge heights sampled from `far_40m.u16` in Python.
+- Far mesh check (first blocker): downward rays onto `terrain_far` on a 400 m grid over the walkable bounds outside the near patch, compared with the bird's ground height.
+- Screenshots and scripts are in the session scratchpad, not the repo. Console: only the `favicon.ico` 404.

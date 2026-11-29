@@ -64,3 +64,88 @@ Three things make it harder for a designer to pick up:
 
 - **The header comment in `terrain.js` (lines 1-7).** In seven lines it says where the ground comes from, what the units are, where the origin is, which way each axis points, and why there are two files (one to look at, one to walk on). This is the kind of comment a designer can learn from.
 - **The honesty comments.** `config.js` opens by splitting design choices from facts, and `main.js` 122 says plainly what is not drawn yet. The banner in `index.html` 24 tells visitors the same thing in plain words.
+
+---
+
+## Follow-up review: quiet screen, About drawer, band toggle, treeline tint, smoothed camera
+
+Date: 2026-11-29 (second pass)
+Branch: main (uncommitted changes, after the world-balme merge)
+Scope: `web/src/terrain.js`, `main.js`, `camera.js`, `hud.js`, `config.js`, `index.html`, `style.css`, `web/README.md`, all read in full. `bird.js` was not reread.
+Reviewer: code-reviewer agent. No code was changed. Line numbers below are for the current files.
+
+### Overall read
+
+The JavaScript got easier to follow. Most of the first pass was fixed: the shader now has a plain explanation above it, the `-1` meaning is written down, design numbers moved into `config.js` with units, credits come from one place, and missing files give a clear message. The new camera comment and the drawer code in `main.js` are short and readable.
+
+Two parts got harder:
+
+1. **`style.css` is now two layouts stacked on top of each other.** The old panel layout is still at the top, and the new "quiet screen" layout sits under a divider at line 78 and overrides it. A designer reading top to bottom meets rules for things that no longer exist (`#standin-banner`, `#panel`, `#year-row`), and has to read both halves to know what `#event`, `#keys` or `#credits` actually look like.
+2. **The shader grew a second job without growing clearer.** `addBandTint` now also paints the treeline, with about ten bare numbers in one line, and the GLSL declarations are packed into single long strings.
+
+### Status of first-pass items
+
+| First-pass item | Now |
+|---|---|
+| README describes old spike | Mostly fixed. A few stale lines remain (see table) |
+| Stand-in files unused | Still there; README says it is Caitlin's call. Fine as long as she decides |
+| Shader has no explanation | Fixed (`terrain.js` 58-64) |
+| Band numbers `2.0`, `0.7`, `0.8` unnamed | Still open (`terrain.js` 87, 90) |
+| `-1` means no band | Fixed (comment at 62, 135) |
+| Walk margin unlabeled | Fixed (`config.js` 27-28) |
+| hud.js "height is real" | Fixed (`hud.js` 36-37) |
+| main.js header, `metaNumber` import | Fixed in `main.js`. `metaNumber` is still exported and unused in `data.js` 46 |
+| Credits in two copies | Fixed (`main.js` 45-49) |
+| `response.ok` on grids | Fixed (`fetchOk`) |
+| `sample` names, grid order, bounds math, Draco pin | Still open |
+| Colors in more than one place | Worse: forest green and band amber are now each in three places |
+| Sky color, log depth buffer, previews path | Still open |
+| Units on turn speed and heading | Fixed |
+| Camera `ease`, `0.4`, `0.25`, repeated "behind" math | Still open |
+| Title "Ptarmigan spike" | Still open |
+| Clock loop vs decision log | Fixed: `clock.js` 1 and README now say it loops |
+
+### Should fix
+
+| File and line | Issue | Suggested change | Priority |
+|---|---|---|---|
+| `web/style.css` 6-10, 12-16, 64-65 | Rules for elements that no longer exist in `index.html`: `#standin-banner` (twice), `#panel`, `#year-row`. The comment at 64 explains placement of a banner that is gone. | Delete them. | Should fix |
+| `web/style.css` 17-18 vs 83-85; 40 vs 93; 42-47 vs 95; 71-75 vs 110; 33 vs 111; 86-89 vs 91 | The same element styled twice, with the second rule undoing the first. `#credits` is set to `position: fixed` in a corner and then reset to `static` inside the drawer; it only ever lives in the drawer now. `#event` sets `pointer-events: none` then `auto`, and `bottom: 48px` twice. | Merge into one rule per element, keeping the values that win today. Then remove the divider comment at 78, since there is only one layout. |
+| `web/style.css` 49-50 | `#event .status` and `#event small` style things the event box no longer contains (`hud.js` 69 writes only `<strong>`, text and a button). | Delete. |
+| `web/style.css` 32 | Comment says year controls "live folded inside the panel". They are in the drawer now. | "Year controls are folded inside the About drawer: the clock runs on its own; scrubbing is for demos only." |
+| `web/style.css` whole file | Once merged, the order is hard to scan. | Order by place on screen with a one-line heading comment each: page, top-left corner, map key, notice bar, event box, drawer, future dialog, helpers. |
+| `web/src/terrain.js` 65 | `addBandTint` now adds the treeline tint too. The name hides half of what it does. | Rename to `addYearTints`, or split into `addTreelineTint` and `addBandTint` that each add their own lines. Splitting is easier to read. |
+| `web/src/terrain.js` 82-83 | The treeline edge is about ten bare numbers: `18.0`, `0.011`, `0.013`, `7.0`, `0.047`, `0.031` (the wiggle) and `-12.0`, `+6.0` (how far the forest fades below and above the line). The comment says "about 25 m", which a reader has to work out is 18 + 7. | Name them next to `FOREST_COLOR` under the "look choice, not data" comment, for example `TREELINE_WANDER_M = 18`, `TREELINE_WANDER_SMALL_M = 7`, `FOREST_FADE_BELOW_M = 12`, `FOREST_FADE_ABOVE_M = 6`, with one line: "Two slow waves across the map so the edge looks natural. The wave sizes are invented, not mapped forest." Leave the four wave frequencies inline but say they are "waves roughly every 500 m and 150 m". |
+| `web/src/terrain.js` 87, 90 | Still open from the first pass: `2.0`, `0.7`, `0.8`. | Same as before: `BAND_SOFT_EDGE_M`, `BAND_LINE_DARKEN`, `BAND_LINE_STRENGTH`. |
+| `web/src/terrain.js` 74-77 | Each block of GLSL declarations is one long line with `\n` inside, and the order is mixed (`vGround` sits between band uniforms and treeline uniforms). This is the hardest part of the file to read. | Write each as a template string with one declaration per line, grouped: "passed from vertex to fragment" (`vHeight`, `vGround`), "band" uniforms, "treeline" uniforms. Same output, much easier to read. |
+| `web/src/terrain.js` 16 | "(option 1)" means nothing without the decision log. | "(decision 2026-11-29, terrain photo option 1, in docs/decisions.md)". |
+| `web/src/terrain.js` 17, `index.html` 32, 62 and `terrain.js` 22, `index.html` 33, 63 | Forest green and band amber each appear three times as hex codes. Change the look in `terrain.js` and the key silently goes wrong. | Set the swatch colors from `FOREST_COLOR` and `BAND_COLOR` in code (export them, or have `terrain.js` return them), or at minimum a comment at each spot: "must match terrain.js". |
+| `web/index.html` 32-33, 41, 58, 92 | "placeholder numbers" is typed into the page by hand in five places. When `data.json` gets real sourced values, these lines will keep saying placeholder, or worse, a later edit will change some and not others. The forest key also stays on screen when the treeline is `missing` and no forest is drawn. | Fill the key's status words from the data (`values.treeline.status`, `values.bandLow.status`), the same way the drawer rows already do. Hide the forest key when the treeline value is null, like the band key. Flag to the checker: labels must follow the data. |
+| `web/src/main.js` 207, 214, 216, 223, 80, 56 | Feel numbers still loose in `main.js`: the `+ 6` second fallback for the opening, the band fade-in range `0.15` to `0.6`, the `0.05` key threshold, the `0.2` "You" label threshold, scroll `0.0015`, ring `0.6, 0.8`. | Move to `config.js` under "Camera and opening" and "Bird marker" (it already has `markerGrowth`), each with a short line on what a bigger number does. |
+| `web/README.md` 3, 31, 53-54, 63 | Stale bits: says "on branch `world-balme`" (it is merged to main). "Year controls (folded in the panel)" (now in the drawer). Files table: `index.html` "Page, panel and clock markup", `style.css` "Panel, clock and banner styles", `hud.js` "Panel and clock text". There is no panel or banner now. `terrain.js` row does not mention the treeline tint. | Update the three file jobs: `index.html` "Corner year and height, map key, notice bar, About drawer, future dialog, import map"; `style.css` "Layout of those pieces"; `hud.js` "Corner text, drawer numbers and status, history list". Add "and the treeline tint" to `terrain.js`. Add Escape (closes the drawer) to Controls. |
+| `web/src/hud.js` 44 | Comment says "Trees aren't drawn yet". The treeline tint is drawn now. | "Only a tint is drawn, no tree models, so this says 'below the treeline' rather than 'in the trees'." |
+
+### Nice to have
+
+| File and line | Issue | Suggested change | Priority |
+|---|---|---|---|
+| `web/src/main.js` 82-84, 96-98, 115, 160-162 | Four separate `keydown` listeners spread through the file, with two different ways of ignoring typing (`tagName !== 'INPUT'` and `target === document.body`). | One "Keyboard" section with one listener and a short table-like comment: Z zoom, B band, Escape drawer, Space clock. Use the same guard for all. | Nice to have |
+| `web/src/main.js` 199-246 | `frame()` now does six jobs: clock, bird, camera, opening, band fade, marker and label, history, panel. | Pull out `updateBandAndMarker(zoom)` and `updateHistory(year, future)`. Each gets a name that says what it does, and `frame()` becomes a readable list. | Nice to have |
+| `web/src/main.js` 205-206 | The comment is one sentence split by a full stop: "...landed on the bird. (or a few seconds after...". | Join into one sentence. | Nice to have |
+| `web/src/main.js` 46 | `const c = terrain.credits;` one-letter name. | `credits`. | Nice to have |
+| `web/src/main.js` 73, 122; `terrain.js` 122 | Local copies that only rename a config value (`openingHoldSeconds`, `autoChoiceSeconds`, `margin`). Not wrong, but one more name to track. | Use `config.openingHoldSeconds` and `edgeMargin` directly. | Nice to have |
+| `web/src/hud.js` 51 | `renderClock` takes `first` and `last` and never uses them. | Remove from the signature and from the call in `main.js` 242. | Nice to have |
+| `web/src/hud.js` 18 | `meters()` also formats the trail state (a word, not a height). | Rename to `formatValue`, with a comment: "Heights get 'm'; words like the trail state pass through." | Nice to have |
+| `web/src/hud.js` 65 | `tagFor` turns `measured` into "documented" and `projected` into "planned" for history events, with no reason given. A reader may think the status rules are being bent. | One line: "For dated events, 'measured' reads as 'documented' and 'projected' as 'planned' (a planned date, not a climate projection)." Check the wording with the checker. | Nice to have |
+| `web/src/hud.js` 29-38 | The drawer list is rebuilt with `innerHTML` every frame, even when the drawer is closed. Works, but a reader may copy the pattern. | Only render the drawer rows when the year's values change (`main.js` already has `lastPainted` for this). | Nice to have |
+| `web/src/main.js` 103-112, `index.html` 47 | Opening the drawer does not move keyboard focus into it, though closing moves focus back. | Focus the Close button on open. Pass to the accessibility seat. | Nice to have |
+| `web/src/camera.js` 18-19, 42, 45 | Still open: what a bigger `ease` does, and the bare `0.4` and `0.25`. The new `heightEase` (23) has the same gap. | "Higher catches up faster", and named `minClearance`, `lookHeight`. | Nice to have |
+| Comments citing "(Caitlin, 2026-11-29)" in `terrain.js` 64 and `camera.js` 22 | The quiet screen, band-on-zoom and smoothed camera choices are not in `docs/decisions.md`. A future agent following the comment finds nothing. | Ask the scribe to log them, then point the comments at the log. | Nice to have |
+| `web/index.html` 53 | "What is real" is one long paragraph. | A short list: real ground and photos (with dates), left out on purpose, far mountains show today, what is drawn as a tint, stand-in bird. | Nice to have |
+| `web/index.html` 95-96, `web/README.md` 68-69 | Double blank lines. | One blank line. | Nice to have |
+| `web/style.css` | Text colors `#7a4b00`, `#4a5560`, `#8a8580` repeat many times. `.drawer-note` and `.dialog-note` are the same style. | CSS variables at the top (`--warning-text`, `--quiet-text`, `--border`), and one shared `.note` class. | Nice to have |
+
+### Done well
+
+- **The camera height comment (`camera.js` 21-25).** It says what the camera follows, why (the bob and small bumps would shake the view), and who chose it. A designer could change `heightEase` after reading those two lines.
+- **The shader explanation block (`terrain.js` 58-64).** It turns the hardest idea in the codebase into plain steps, and says that one shared object repaints every level. This fixed the biggest gap from the first pass.
