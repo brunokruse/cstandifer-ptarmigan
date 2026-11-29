@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ptarmigan spike</title>
+  <title>Ptarmigan: Col de Balme</title>
   <link rel="stylesheet" href="style.css">
   <!-- Three.js pinned to one version, loaded from a CDN -->
   <script type="importmap">
@@ -27,6 +27,12 @@
     <span id="future-label"></span>
   </section>
 
+  <!-- What the colours on the ground mean. The band key appears whenever the band is visible. -->
+  <section id="map-key" aria-label="Key">
+    <p><span class="swatch" style="background:#2f4a2b"></span>Dark green: below this year's treeline height near home, where forest could grow (placeholder numbers; meadows, villages and rock are not told apart yet)</p>
+    <p id="band-key" hidden><span class="swatch" style="background:#e0a23a"></span>Amber: the height range set for your habitat this year, as a rock ptarmigan (placeholder numbers). The darker line is its lower edge.</p>
+  </section>
+
   <!-- A short history line as the clock passes a dated event, with a way to read more. -->
   <div id="event" role="status"></div>
 
@@ -34,7 +40,8 @@
   <p id="notice">
     <span>Placeholder numbers, stand-in bird.</span>
     <button id="about-open" type="button" aria-controls="drawer" aria-expanded="false">About this scene</button>
-    <span id="keys">Arrows or WASD to walk, Shift to run, scroll or Z to zoom.</span>
+    <button id="band-toggle" type="button" aria-pressed="false">Show habitat band</button>
+    <span id="keys">Arrows or WASD to walk, Shift to run, scroll or Z to zoom, B for the band.</span>
   </p>
 
   <aside id="drawer" hidden aria-label="About this scene">
@@ -43,7 +50,7 @@
 
     <section>
       <h3>What is real</h3>
-      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, forest, scrub, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. Treeline and snow are not drawn yet. The bird is a stand-in.</p>
+      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, forest, scrub, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. The treeline is drawn as a dark green tint; snow is not drawn yet. The bird is a stand-in.</p>
     </section>
 
     <section>
@@ -52,7 +59,8 @@
       <ul id="values"></ul>
       <p id="bird-status"></p>
       <ul id="legend">
-        <li><span class="swatch" style="background:#e0a23a"></span>Your habitat band (amber tint, darker line at its bottom)</li>
+        <li><span class="swatch" style="background:#2f4a2b"></span>Below the treeline height (dark green, near home only; it fades out toward the edge of the detailed ground)</li>
+        <li><span class="swatch" style="background:#e0a23a"></span>Your habitat band (amber tint, darker line at its bottom; B key or button to keep it on)</li>
       </ul>
     </section>
 

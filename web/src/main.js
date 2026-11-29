@@ -46,7 +46,7 @@ loading.hidden = true;
 const c = terrain.credits;
 document.getElementById('credits').innerHTML =
   `${c.ign}. ${c.swisstopo}. ${c.copernicus_notice[0].toUpperCase()}${c.copernicus_notice.slice(1)}. ${c.copernicus_liability}. ` +
-  'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).';
+  `${c.openstreetmap.replace('© OpenStreetMap contributors', '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>')}.`;
 
 const bird = createBird(config, terrain);
 scene.add(bird.mesh);
@@ -83,12 +83,27 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyZ' && e.target.tagName !== 'INPUT') view.setZoomGoal(view.zoomGoal() > 0.5 ? 0 : 1);
 });
 
+// Habitat band toggle: off means the band only shows when zoomed out.
+let bandAlwaysOn = false;
+const bandButton = document.getElementById('band-toggle');
+const bandKey = document.getElementById('band-key');
+function toggleBand() {
+  bandAlwaysOn = !bandAlwaysOn;
+  bandButton.setAttribute('aria-pressed', String(bandAlwaysOn));
+  bandButton.textContent = bandAlwaysOn ? 'Hide habitat band' : 'Show habitat band';
+}
+bandButton.addEventListener('click', toggleBand);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyB' && e.target.tagName !== 'INPUT') toggleBand();
+});
+
 // The About drawer: everything that isn't the year and the bird's height.
 const drawer = document.getElementById('drawer');
 const aboutButton = document.getElementById('about-open');
 function openDrawer(sectionId) {
   drawer.hidden = false;
   aboutButton.setAttribute('aria-expanded', 'true');
+  document.getElementById('about-close').focus();
   if (sectionId) document.getElementById(sectionId).scrollIntoView({ block: 'start' });
 }
 function closeDrawer() {
@@ -163,8 +178,10 @@ function updateWorld(values) {
   const key = Object.values(values).map((v) => (typeof v.value === 'number' ? Math.round(v.value) : v.value)).join('|');
   if (key === lastPainted) return;
   lastPainted = key;
-  // Only the habitat band is drawn for now. Treeline, snow, glaciers, scrub and trails come back as year layers.
+  // Drawn by year for now: the treeline (forest below it) and the habitat band. Snow, glaciers, scrub and trails
+  // come back as their own year layers later.
   terrain.setBand(values.bandLow.value, values.bandHigh.value);
+  terrain.setTreeline(values.treeline.value);
 }
 
 window.addEventListener('resize', () => {
@@ -194,8 +211,10 @@ function frame() {
   }
 
   const z = view.zoom();
-  // The habitat band shows only as the camera pulls back, never while you're close behind the bird.
-  terrain.setBandOpacity(THREE.MathUtils.smoothstep(z, 0.15, 0.6));
+  // The habitat band shows as the camera pulls back, or all the time if the visitor turns it on (B key or button).
+  const bandAmount = bandAlwaysOn ? 1 : THREE.MathUtils.smoothstep(z, 0.15, 0.6);
+  terrain.setBandOpacity(bandAmount);
+  bandKey.hidden = bandAmount < 0.05;
 
   // Ring and "You" label grow in as the camera pulls back.
   marker.position.copy(bird.mesh.position).y += 0.1;

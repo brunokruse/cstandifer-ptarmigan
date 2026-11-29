@@ -41,7 +41,7 @@ export function renderPanel({ year, futureLabel, values, birdMeters }) {
 function birdLine(m, { treeline, bandLow, bandHigh }) {
   const here = `${meters(m)}.`;
   if (bandLow.value === null) return `${here} Habitat band unknown.`;
-  // Trees aren't drawn yet, so this says "below the treeline" rather than "in the trees".
+  // The treeline is drawn as a tint, not as trees, so this says "below the treeline" rather than "in the trees".
   if (treeline.value !== null && m < treeline.value) return `${here} Below the treeline. Not your ground.`;
   if (m < bandLow.value) return `${here} Below your habitat band.`;
   if (m > bandHigh.value) return `${here} Above your habitat band.`;
@@ -62,6 +62,7 @@ export function renderClock({ year, playing, first, last, today, future }) {
 // where every event so far is listed with its sources.
 let eventTimer = null;
 const seen = new Set();
+// History events read better as "documented" (a measured fact in the past) and "planned" (a projected event).
 const tagFor = (event) => ({ measured: 'documented', projected: 'planned' }[event.status] || event.status);
 
 export function showEvent(event, onReadMore) {
@@ -70,7 +71,8 @@ export function showEvent(event, onReadMore) {
   box.querySelector('button').addEventListener('click', onReadMore);
   box.classList.add('show');
   clearTimeout(eventTimer);
-  eventTimer = setTimeout(() => box.classList.remove('show'), 7000);
+  // After it fades, empty the box so its button can't be reached with Tab while invisible.
+  eventTimer = setTimeout(() => { box.classList.remove('show'); setTimeout(() => { box.innerHTML = ''; }, 600); }, 7000);
 
   const key = `${event.year}|${event.label}`;
   if (seen.has(key)) return;
