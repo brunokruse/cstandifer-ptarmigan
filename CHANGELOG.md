@@ -2,6 +2,10 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-11-25
+- Research: rock ptarmigan in and around Mont Blanc (`research/findings/2026-11-25-mont-blanc-ptarmigan.md`), sources S57 to S75, Novoa et al. 2014 saved in `research/sources/`.
+- Decisions: the bird's world in vertical layers (low ground to watch change, the pass as home, the Tour moraines in late summer), and human changes as time markers that move the bird. Molt left open.
+
 ## 2026-11-23
 - Class checks from the week 11 kit: `checks/check.mjs` (6 checks, all pass), a `pre-push` hook that blocks pushes with uncommitted work or failing checks, and a GitHub workflow that runs the checks on every push. `.env` added to `.gitignore`; README now has a `## Process and evidence` section over the spike record. Removed leftover `docs/agents-staging/`.
 - Branch rule in `CLAUDE.md` and `docs/decisions.md`: big or risky changes go on short branches and merge into main when Caitlin says they are good; small edits go straight to main. Week 11 class kit copied to `course/` (ignored by Git, course material).
