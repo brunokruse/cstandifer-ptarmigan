@@ -1,5 +1,6 @@
-// The on-screen panel: year, chosen future, each value with its status in words,
-// and where the bird stands compared with its habitat band.
+// What the visitor reads. On screen: the year and the bird's height, plus a short history line.
+// In the About drawer: each value with its status in words, where the bird stands compared with its band,
+// and the history so far with sources.
 
 const rows = [
   { key: 'treeline', label: 'Treeline' },
@@ -22,6 +23,7 @@ function meters(v) {
 
 export function renderPanel({ year, futureLabel, values, birdMeters }) {
   el('year-label').textContent = Math.floor(year);
+  el('elevation').textContent = meters(birdMeters);
   el('future-label').textContent = futureLabel || '';
 
   el('values').innerHTML = rows
@@ -31,14 +33,16 @@ export function renderPanel({ year, futureLabel, values, birdMeters }) {
     })
     .join('');
 
-  // The bird's height is read off the slope, which is a stand-in, so it carries the band's status too.
+  // The bird's height is read off the real terrain (measured, except where today's tracks were removed and the
+  // ground refilled, which is an estimate). The tag shows the band's status, since the band is the uncertain part.
   el('bird-status').innerHTML = `${birdLine(birdMeters, values)} <span class="status">${values.bandLow.status}</span>`;
 }
 
 function birdLine(m, { treeline, bandLow, bandHigh }) {
-  const here = `You are at ${meters(m)}.`;
+  const here = `${meters(m)}.`;
   if (bandLow.value === null) return `${here} Habitat band unknown.`;
-  if (treeline.value !== null && m < treeline.value) return `${here} In the trees. Not your ground.`;
+  // Trees aren't drawn yet, so this says "below the treeline" rather than "in the trees".
+  if (treeline.value !== null && m < treeline.value) return `${here} Below the treeline. Not your ground.`;
   if (m < bandLow.value) return `${here} Below your habitat band.`;
   if (m > bandHigh.value) return `${here} Above your habitat band.`;
   return `${here} Inside your habitat band.`;
@@ -49,20 +53,35 @@ export function renderClock({ year, playing, first, last, today, future }) {
   if (document.activeElement !== slider) slider.value = year;
   el('play').textContent = playing ? 'Pause' : 'Play';
   let note = '';
-  if (year >= last) note = 'End of the timeline.';
-  else if (Math.floor(year) === today) note = future ? 'Today.' : 'Today. Choose a future to go on.';
+  if (Math.floor(year) === today) note = future ? 'Today.' : 'Today. Choose a future to go on.';
   else if (year > today) note = 'After today. Values follow the future you chose.';
   el('clock-note').textContent = note;
 }
 
-// A history marker that appears for a few seconds as the clock passes its year.
+// A history marker: a short line on screen for a few seconds, with "Read more" opening the drawer,
+// where every event so far is listed with its sources.
 let eventTimer = null;
-export function showEvent(event) {
+const seen = new Set();
+const tagFor = (event) => ({ measured: 'documented', projected: 'planned' }[event.status] || event.status);
+
+export function showEvent(event, onReadMore) {
   const box = el('event');
-  const words = { measured: 'documented', projected: 'planned' };
-  const tag = words[event.status] || event.status;
-  box.innerHTML = `<strong>${event.year}</strong> ${event.label} <span class="status">${tag}</span> <small>Sources: ${event.sources.join(', ')}</small>`;
+  box.innerHTML = `<strong>${event.year}</strong> ${event.label} <button type="button">Read more</button>`;
+  box.querySelector('button').addEventListener('click', onReadMore);
   box.classList.add('show');
   clearTimeout(eventTimer);
   eventTimer = setTimeout(() => box.classList.remove('show'), 7000);
+
+  const key = `${event.year}|${event.label}`;
+  if (seen.has(key)) return;
+  seen.add(key);
+  const item = document.createElement('li');
+  item.innerHTML = `<strong>${event.year}</strong> ${event.label} <span class="status">${tagFor(event)}</span><br><small>Sources: ${event.sources.join(', ')}</small>`;
+  el('history').prepend(item);
+}
+
+// When the clock loops back to the start, the history list starts over too.
+export function clearHistory() {
+  seen.clear();
+  el('history').innerHTML = '';
 }

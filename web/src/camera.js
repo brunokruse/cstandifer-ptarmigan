@@ -3,16 +3,18 @@
 
 import * as THREE from 'three';
 
-export function createFollowCamera(aspect, wideView) {
-  const camera = new THREE.PerspectiveCamera(55, aspect, 0.5, 4000);
+export function createFollowCamera(aspect, wideView, groundAt = null) {
+  // Units are metres; the far plane reaches the far mountains (the world is 36 km across).
+  const camera = new THREE.PerspectiveCamera(55, aspect, 0.05, 80000);
   const close = new THREE.Vector3();
   const closeTarget = new THREE.Vector3();
   const target = new THREE.Vector3();
   const wanted = new THREE.Vector3();
 
-  const behind = 22;
-  const above = 16;
-  const lookAhead = 8;
+  // Close view, in metres: a little behind and above a 40 cm bird.
+  const behind = 2.2;
+  const above = 1.1;
+  const lookAhead = 1.5;
   const ease = 4;
   const zoomEase = 1.6;
 
@@ -28,9 +30,11 @@ export function createFollowCamera(aspect, wideView) {
       bird.position.z - Math.cos(heading) * behind,
     );
     close.lerp(wanted, 1 - Math.exp(-ease * dt));
+    // Never let the close camera sink into a slope behind the bird.
+    if (groundAt) close.y = Math.max(close.y, groundAt(close.x, close.z) + 0.4);
     closeTarget.set(
       bird.position.x + Math.sin(heading) * lookAhead,
-      bird.position.y + 2,
+      bird.position.y + 0.25,
       bird.position.z + Math.cos(heading) * lookAhead,
     );
 
