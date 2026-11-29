@@ -18,15 +18,23 @@ export function createFollowCamera(aspect, wideView, groundAt = null) {
   const ease = 4;
   const zoomEase = 1.6;
 
+  // The close camera follows a smoothed ground height under the bird, not the bird itself, so the bird's
+  // walking bob and small bumps in the ground don't shake the view (Caitlin, 2026-11-29).
+  const heightEase = 2.5;
+  let smoothY = null;
+  const groundUnder = (bird) => (groundAt ? groundAt(bird.position.x, bird.position.z) : bird.position.y);
+
   let zoom = 1;        // start wide, for the opening shot
   let zoomGoal = 1;
 
   function update(bird, heading, dt) {
     zoom += (zoomGoal - zoom) * (1 - Math.exp(-zoomEase * dt));
+    const ground = groundUnder(bird);
+    smoothY = smoothY === null ? ground : smoothY + (ground - smoothY) * (1 - Math.exp(-heightEase * dt));
 
     wanted.set(
       bird.position.x - Math.sin(heading) * behind,
-      bird.position.y + above,
+      smoothY + above,
       bird.position.z - Math.cos(heading) * behind,
     );
     close.lerp(wanted, 1 - Math.exp(-ease * dt));
@@ -34,7 +42,7 @@ export function createFollowCamera(aspect, wideView, groundAt = null) {
     if (groundAt) close.y = Math.max(close.y, groundAt(close.x, close.z) + 0.4);
     closeTarget.set(
       bird.position.x + Math.sin(heading) * lookAhead,
-      bird.position.y + 0.25,
+      smoothY + 0.25,
       bird.position.z + Math.cos(heading) * lookAhead,
     );
 
@@ -46,9 +54,10 @@ export function createFollowCamera(aspect, wideView, groundAt = null) {
   }
 
   function snap(bird, heading) {
+    smoothY = groundUnder(bird);
     close.set(
       bird.position.x - Math.sin(heading) * behind,
-      bird.position.y + above,
+      smoothY + above,
       bird.position.z - Math.cos(heading) * behind,
     );
     update(bird, heading, 0);

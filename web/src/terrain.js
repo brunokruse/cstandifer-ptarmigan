@@ -55,22 +55,24 @@ function sample(grid, east, north) {
 // mixes amber into the photo colour where vHeight is inside the band, plus a darker line at the band's bottom.
 // The band edges are softened over 2 m so they don't look ruled. A band value of -1 means "no band": draw nothing.
 // All meshes share the same band object, so one setBand call repaints every level at once.
+// bandOpacity fades the whole tint: hidden close behind the bird, shown when zoomed out (Caitlin, 2026-11-29).
 function addBandTint(material, band) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.bandLow = band.low;
     shader.uniforms.bandHigh = band.high;
     shader.uniforms.bandColor = { value: BAND_COLOR };
+    shader.uniforms.bandOpacity = band.opacity;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vHeight;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeight = (modelMatrix * vec4(transformed, 1.0)).y;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vHeight;\nuniform float bandLow;\nuniform float bandHigh;\nuniform vec3 bandColor;')
+      .replace('#include <common>', '#include <common>\nvarying float vHeight;\nuniform float bandLow;\nuniform float bandHigh;\nuniform vec3 bandColor;\nuniform float bandOpacity;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-        if (bandLow > 0.0 && bandHigh > bandLow) {
+        if (bandLow > 0.0 && bandHigh > bandLow && bandOpacity > 0.0) {
           float inside = smoothstep(bandLow - 2.0, bandLow + 2.0, vHeight) * (1.0 - smoothstep(bandHigh - 2.0, bandHigh + 2.0, vHeight));
-          diffuseColor.rgb = mix(diffuseColor.rgb, bandColor, inside * ${BAND_STRENGTH.toFixed(2)});
+          diffuseColor.rgb = mix(diffuseColor.rgb, bandColor, inside * ${BAND_STRENGTH.toFixed(2)} * bandOpacity);
           float line = 1.0 - smoothstep(0.0, ${BAND_LINE_M.toFixed(1)}, abs(vHeight - bandLow));
-          diffuseColor.rgb = mix(diffuseColor.rgb, bandColor * 0.7, line * 0.8);
+          diffuseColor.rgb = mix(diffuseColor.rgb, bandColor * 0.7, line * 0.8 * bandOpacity);
         }`);
   };
   material.needsUpdate = true;
@@ -83,7 +85,7 @@ export async function loadTerrain({ glbUrl, heightsUrl, edgeMargin }) {
   const draco = new DRACOLoader().setDecoderPath(DRACO_DECODER);
   const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync(glbUrl);
 
-  const band = { low: { value: -1 }, high: { value: -1 } };
+  const band = { low: { value: -1 }, high: { value: -1 }, opacity: { value: 0 } };
   gltf.scene.traverse((o) => {
     if (o.isMesh) addBandTint(o.material, band);
   });
@@ -114,6 +116,10 @@ export async function loadTerrain({ glbUrl, heightsUrl, edgeMargin }) {
     heightAt,
     bounds,
     credits: info.credits,
+    // 0 hides the band, 1 shows it fully. main.js fades it in as the camera zooms out.
+    setBandOpacity(amount) {
+      band.opacity.value = amount;
+    },
     setBand(low, high) {
       band.low.value = low ?? -1;
       band.high.value = high ?? -1;

@@ -37,7 +37,7 @@ The scene opens on a wide view over Balme toward Mont Blanc, then glides down to
 |---|---|
 | Ground and far mountains | Real elevation (IGN, swisstopo, Copernicus) with real aerial photos |
 | Plain neutral patches near home | Where glaciers, forest and scrub are today. Left neutral on purpose; they return as layers that change by year |
-| Amber tint, with an amber line at its bottom | The bird's habitat band (placeholder numbers) |
+| Amber tint, with an amber line at its bottom (only when zoomed out) | The bird's habitat band (placeholder numbers) |
 | Dark box near the bottom of the screen | A dated history event from `data.json`, shown as the clock passes its year; "Read more" opens it in the drawer with its sources |
 | Top-left corner | The year and the bird's height above sea level |
 | "About this scene" (bottom left) | Drawer with what is real, this year's numbers and their status, history so far with sources, demo year controls and credits |

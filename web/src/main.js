@@ -194,6 +194,8 @@ function frame() {
   }
 
   const z = view.zoom();
+  // The habitat band shows only as the camera pulls back, never while you're close behind the bird.
+  terrain.setBandOpacity(THREE.MathUtils.smoothstep(z, 0.15, 0.6));
 
   // Ring and "You" label grow in as the camera pulls back.
   marker.position.copy(bird.mesh.position).y += 0.1;
