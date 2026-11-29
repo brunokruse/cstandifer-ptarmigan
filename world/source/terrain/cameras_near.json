@@ -1,0 +1,33 @@
+{
+ "A_verte_drus_mont_blanc": {
+  "x": 100,
+  "y": -200,
+  "yaw": 198.25,
+  "pitch": 3.25,
+  "lens": 39
+ },
+ "bird_eye_at_the_pass": {
+  "x": 0,
+  "y": -30,
+  "eye": 0.4,
+  "yaw": 200,
+  "pitch": 8,
+  "lens": 24
+ },
+ "bird_eye_on_the_track": {
+  "x": 60,
+  "y": -260,
+  "eye": 0.4,
+  "yaw": 190,
+  "pitch": 1,
+  "lens": 24
+ },
+ "flowers_close_up": {
+  "x": -5,
+  "y": -40,
+  "eye": 0.45,
+  "yaw": 205,
+  "pitch": -6,
+  "lens": 50
+ }
+}

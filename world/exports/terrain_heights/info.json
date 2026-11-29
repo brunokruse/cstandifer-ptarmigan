@@ -1,0 +1,53 @@
+{
+ "origin": "Col de Balme pass, UTM 32N (EPSG:32632) 342911 E, 5098980 N",
+ "units": "metres; heights above sea level",
+ "axes": "x east, y north (glTF: +x east, -z north, +y up)",
+ "use": "sample the finest grid that covers a point (near, then core, then far), bilinear",
+ "cleaned": "near and core have today's tracks, pads and building terraces removed and the ground refilled (option A, 2026-11-29). Filled ground is an estimate, not measured: see changes_near_1m.u8 and changes_core_10m.u8 (0 untouched, 1 human feature removed, 2 glacier painted neutral, 3 forest painted neutral, 4 scrub painted neutral; only value 1 also changes the height).",
+ "data_editions": {
+  "IGN RGE ALTI": "edition 2020-10-15",
+  "IGN LiDAR HD MNT": "2021 to 2026 programme, fetched 2026-11-29",
+  "swissALTI3D": "2024 tiles",
+  "Copernicus GLO-30": "2011 to 2015 acquisitions",
+  "aerial photo": "IGN BD ORTHO flights at the pass 22-24 Aug 2023 and 25 Jun 2025; SWISSIMAGE 2017 to 2023 tiles"
+ },
+ "grids": [
+  {
+   "name": "near_1m",
+   "file": "near_1m.u16",
+   "cells": 2500,
+   "cell_m": 1,
+   "x_min_m": -1250,
+   "y_max_m": 1000,
+   "min_m": 1674.352,
+   "max_m": 2744.868
+  },
+  {
+   "name": "core_10m",
+   "file": "core_10m.u16",
+   "cells": 800,
+   "cell_m": 10,
+   "x_min_m": -4000,
+   "y_max_m": 2000,
+   "min_m": 1195.587,
+   "max_m": 3606.123
+  },
+  {
+   "name": "far_40m",
+   "file": "far_40m.u16",
+   "cells": 900,
+   "cell_m": 40,
+   "x_min_m": -20000,
+   "y_max_m": 11000,
+   "min_m": 451.5,
+   "max_m": 4773.075
+  }
+ ],
+ "credits": {
+  "copernicus_notice": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "copernicus_liability": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30",
+  "ign": "IGN: RGE ALTI 5 m (edition 2020-10-15), LiDAR HD MNT, BD ORTHO (flights at the pass 22-24 Aug 2023 and 25 Jun 2025). Licence Ouverte 2.0",
+  "swisstopo": "©swisstopo: swissALTI3D 2024 (2 m and 0.5 m), SWISSIMAGE",
+  "openstreetmap": "Mask of today's human features and the pass location: © OpenStreetMap contributors, ODbL"
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "A_verte_drus_mont_blanc": {"x": 100, "y": -200, "yaw": 198.25, "pitch": 3.25, "lens": 39, "note": "matched to Flickr 48777650541 (Guilhem Vellut, CC BY 2.0): lens from EXIF, position and aim fitted to the Verte, Petit Dru and Mont Blanc, 3 px error"},
+  "B_down_the_valley": {"x": -200, "y": 0, "yaw": 212.5, "pitch": -2.5, "lens": 58, "note": "matched to Flickr 48777633116 (Guilhem Vellut, CC BY 2.0): lens from EXIF, fitted to Mont Blanc and Chamonix, 14 px error"},
+  "2_toward_aiguilles_rouges": {"x": 0, "y": 0, "yaw": 241.5, "pitch": 2.0, "lens": 40},
+  "3b_toward_le_tour_glacier_from_tete_de_balme": {"x": -278.5, "y": 541.2, "yaw": 155.2, "pitch": 4.0, "lens": 40},
+  "5_toward_trient": {"x": 0, "y": 0, "yaw": 32, "pitch": -6, "lens": 40}
+}

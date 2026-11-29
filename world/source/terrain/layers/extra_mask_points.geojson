@@ -1,0 +1,58 @@
+{
+ "type": "FeatureCollection",
+ "name": "extra_mask",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::32632"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "kind": "lower lift station pad (unmapped platform)",
+    "r": 45,
+    "note": "JUDGEMENT, not a measurement: a circle drawn by Claude on 2026-11-29 around ground that looks levelled by people in the 2023 aerial photo and LiDAR hillshade. Unchecked; Caitlin or a real site visit can confirm or remove it."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     342947,
+     5098330
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "kind": "pale levelled pad beside the track (unmapped)",
+    "r": 65,
+    "note": "JUDGEMENT, not a measurement: a circle drawn by Claude on 2026-11-29 around ground that looks levelled by people in the 2023 aerial photo and LiDAR hillshade. Unchecked; Caitlin or a real site visit can confirm or remove it."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     342704,
+     5098823
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "kind": "refuge terrace",
+    "r": 22,
+    "note": "JUDGEMENT, not a measurement: a circle drawn by Claude on 2026-11-29 around ground that looks levelled by people in the 2023 aerial photo and LiDAR hillshade. Unchecked; Caitlin or a real site visit can confirm or remove it."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     342890,
+     5099023
+    ]
+   }
+  }
+ ],
+ "note": "Extra areas cleaned from the terrain base that OpenStreetMap does not map. Radii r in metres are judgement."
+}
