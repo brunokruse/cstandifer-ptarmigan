@@ -156,7 +156,8 @@ Full record: [`docs/spike.md`](docs/spike.md)
 ## 4. Handoff
 
 ### Source and version
-- Repo: https://github.com/cstandifer/ptarmigan. This version is tagged `hello-world-week10` (proposal and spike, 2026-11-23): https://github.com/cstandifer/ptarmigan/tree/hello-world-week10
+- Repo: https://github.com/cstandifer/ptarmigan. This version is tagged `hello-world-week11` (prototype on the real Col de Balme terrain, 2026-11-30): https://github.com/cstandifer/ptarmigan/tree/hello-world-week11
+- Earlier: `hello-world-week10` (proposal and spike, 2026-11-23): https://github.com/cstandifer/ptarmigan/tree/hello-world-week10
 - Plain files, no build step: `web/index.html` plus `web/src/*.js` (one job per file). Three.js 0.160.0, pinned from jsDelivr through an import map.
 - Data: `data/data.json` in spike mode. Every value is `placeholder` with round numbers and the note "spike stand-in". `habitat_share` is left `missing` on purpose. The shape for the two futures is in `data/methods.md`.
 
