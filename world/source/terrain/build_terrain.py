@@ -22,8 +22,8 @@ OX, OY = 342911, 5098980
 LEVELS = [
     # name, height grid, texture, cells per side, cell size, top-left corner (UTM), how far to tuck it under the finer level
     ("terrain_near", "near_2m.bin", "near_tex.jpg", 1250, 2, (341661, 5099980), None),
-    ("terrain_core", "core_10m.bin", "core_tex.jpg", 800, 10, (338911, 5100980), ("terrain_near", 1.5)),
-    ("terrain_far", "far_40m.bin", "far_tex.jpg", 900, 40, (322911, 5109980), ("terrain_core", 6.0)),
+    ("terrain_core", "core_10m.bin", "core_tex.jpg", 800, 10, (338911, 5100980), ("terrain_near", 10.0)),
+    ("terrain_far", "far_40m.bin", "far_tex.jpg", 900, 40, (322911, 5109980), ("terrain_core", 40.0)),
 ]
 
 
@@ -47,6 +47,12 @@ def build(level):
     verts = np.column_stack([X.ravel(), Y.ravel(), Z.ravel()]).astype(np.float32)
     idx = np.arange(n * n).reshape(n, n)
     quads = np.column_stack([idx[:-1, :-1].ravel(), idx[1:, :-1].ravel(), idx[1:, 1:].ravel(), idx[:-1, 1:].ravel()])
+    if tuck:
+        # Cut out this level's faces wherever the finer level fully covers them (keeping a 3-cell overlap at the
+        # edge), so a coarse surface can never poke up through the detailed one (gate 3 check, 2026-11-29).
+        cx = X.ravel()[quads].mean(1); cy = Y.ravel()[quads].mean(1)
+        keep = ~((cx > bx0 + 3 * cell) & (cx < bx1 - 3 * cell) & (cy > by0 + 3 * cell) & (cy < by1 - 3 * cell))
+        quads = quads[keep]
     me = bpy.data.meshes.new(name)
     me.vertices.add(len(verts)); me.vertices.foreach_set("co", verts.ravel())
     me.loops.add(quads.size); me.loops.foreach_set("vertex_index", quads.ravel().astype(np.int32))

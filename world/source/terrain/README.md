@@ -50,7 +50,7 @@ Steps 1 and part of 3 were run by hand on 29 Nov 2026. Saving them as scripts is
 | `layers/extra_mask_points.geojson` | Three circles, 22 to 65 m | Levelled pads and terraces OpenStreetMap doesn't show, drawn from the photo and hillshade. Unchecked |
 | `nature_mask.py` | Glaciers +40 m, forest +10 m | Covers ice and tree edges the outlines miss |
 | `neutral_paint.py` | Colours and the 2,100 to 2,600 m and 32 to 44 degree blends | A quiet base for the year layers. A look, not land cover |
-| `build_terrain.py` | Coarser levels tucked 1.5 m and 6 m under finer ones | Stops two levels flickering where they overlap |
+| `build_terrain.py` | Coarser levels cut out under finer ones, with a 3-cell overlap tucked 10 m (core) and 40 m (far) below | Stops a coarse level poking through or flickering where levels overlap |
 | `clean_ground.sh` | Coarse fill sizes 4, 20, 10 m | How smooth the filled ground is before natural relief is added back |
 
 ## Preview scripts (not part of the build)

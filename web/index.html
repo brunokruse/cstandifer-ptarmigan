@@ -7,43 +7,76 @@
   <link rel="stylesheet" href="style.css">
   <!-- Three.js pinned to one version, loaded from a CDN -->
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
   </script>
 </head>
 <body>
-  <canvas id="scene" aria-label="A stand-in mountain slope with a stand-in ptarmigan"></canvas>
+  <canvas id="scene" aria-label="The real ground at Col de Balme with a stand-in ptarmigan"></canvas>
+
+  <div id="loading" role="status" aria-live="polite">Loading the Col de Balme terrain (about 50 MB)...</div>
 
   <div id="you-label" aria-hidden="true">You</div>
 
-  <div id="standin-banner" role="note">
-    Spike. Stand-in slope, bird, trail, huts, mountains and glacier. Heights and trail states are placeholders, not real data. History markers are sourced.
-  </div>
-
-  <section id="panel">
-    <div id="year-row">
-      <span id="year-label"></span>
-      <span id="future-label"></span>
-    </div>
-    <ul id="values"></ul>
-    <p id="bird-status"></p>
-    <ul id="legend">
-      <li><span class="swatch" style="background:#2f4a2b"></span>Forest, below the treeline (dark line)</li>
-      <li><span class="swatch" style="background:#e0a23a"></span>Your habitat band (amber line at its bottom)</li>
-      <li><span class="swatch" style="background:#f4f7fa"></span>Snow, above the snowline</li>
-      <li><span class="swatch" style="background:#7d5e3c"></span>Hiking trail: worn wider over the years</li>
-    </ul>
+  <!-- Always on screen: just the year and the bird's height. Everything else is in the About drawer. -->
+  <section id="corner" aria-live="off">
+    <span id="year-label"></span>
+    <span id="elevation"></span>
+    <span id="future-label"></span>
   </section>
 
+  <!-- A short history line as the clock passes a dated event, with a way to read more. -->
   <div id="event" role="status"></div>
 
-  <section id="clock">
-    <button id="play" type="button">Pause</button>
-    <label for="year-slider" class="sr-only">Year</label>
-    <input id="year-slider" type="range" step="1">
-    <span id="clock-note"></span>
-  </section>
+  <!-- One short line stays visible so placeholders are never mistaken for real data. -->
+  <p id="notice">
+    <span>Placeholder numbers, stand-in bird.</span>
+    <button id="about-open" type="button" aria-controls="drawer" aria-expanded="false">About this scene</button>
+    <span id="keys">Arrows or WASD to walk, Shift to run, scroll or Z to zoom.</span>
+  </p>
 
-  <p id="keys">Arrow keys or WASD to walk. Shift to run. Space to pause the clock. Scroll or Z to zoom out.</p>
+  <aside id="drawer" hidden aria-label="About this scene">
+    <button id="about-close" type="button" aria-label="Close">Close</button>
+    <h2>About this scene</h2>
+
+    <section>
+      <h3>What is real</h3>
+      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, forest, scrub, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. Treeline and snow are not drawn yet. The bird is a stand-in.</p>
+    </section>
+
+    <section>
+      <h3>This year's numbers</h3>
+      <p class="drawer-note">Every number here is a placeholder until real sources are linked.</p>
+      <ul id="values"></ul>
+      <p id="bird-status"></p>
+      <ul id="legend">
+        <li><span class="swatch" style="background:#e0a23a"></span>Your habitat band (amber tint, darker line at its bottom)</li>
+      </ul>
+    </section>
+
+    <section id="history-section">
+      <h3>History so far</h3>
+      <p class="drawer-note">Dated events with their sources (see research/sources-log.md).</p>
+      <ol id="history"></ol>
+    </section>
+
+    <details id="year-controls">
+      <summary>Year controls (for demos)</summary>
+      <div id="clock">
+        <button id="play" type="button">Pause</button>
+        <label for="year-slider" class="sr-only">Year</label>
+        <input id="year-slider" type="range" step="1">
+      </div>
+      <p id="clock-note"></p>
+    </details>
+
+    <section>
+      <h3>Credits</h3>
+      <p id="credits">Elevation and aerial photos: IGN (Licence Ouverte 2.0), ©swisstopo, Copernicus. Map data © OpenStreetMap contributors (ODbL). Full credits load with the terrain.</p>
+    </section>
+  </aside>
 
   <dialog id="future-choice">
     <h2>You have reached today.</h2>
@@ -51,6 +84,7 @@
     <p class="dialog-note">Both futures use placeholder numbers. No study is linked yet.</p>
     <div id="future-buttons"></div>
   </dialog>
+
 
   <script type="module" src="src/main.js"></script>
 </body>

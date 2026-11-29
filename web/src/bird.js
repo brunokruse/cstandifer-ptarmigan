@@ -1,5 +1,5 @@
 // The stand-in ptarmigan: a few simple shapes, walked with the keyboard.
-// It follows the ground and stays on the slope.
+// It follows the real ground (terrain.heightAt) and stays inside the terrain's walkable bounds.
 
 import * as THREE from 'three';
 
@@ -31,10 +31,12 @@ function buildBird() {
   return bird;
 }
 
-export function createBird(config, slope) {
+export function createBird(config, terrain) {
   const mesh = buildBird();
+  // The shapes above are about 2.6 units long; scale them to the bird's real length in metres.
+  mesh.scale.setScalar(config.birdLength / 2.6);
   const keys = new Set();
-  let heading = Math.PI; // facing uphill at the start
+  let heading = config.birdStart.heading;
   let stepPhase = 0;
 
   // Ignore keys while the year slider has focus, so arrows don't move both.
@@ -44,8 +46,7 @@ export function createBird(config, slope) {
 
   const pressed = (...codes) => codes.some((c) => keys.has(c));
 
-  // Start low on the slope, in the middle.
-  mesh.position.set(0, 0, slope.depth * 0.3);
+  mesh.position.set(config.birdStart.x, 0, config.birdStart.z);
 
   function update(dt) {
     const turn = (pressed('ArrowLeft', 'KeyA') ? 1 : 0) - (pressed('ArrowRight', 'KeyD') ? 1 : 0);
@@ -56,17 +57,16 @@ export function createBird(config, slope) {
     const x = mesh.position.x + Math.sin(heading) * move * speed * dt;
     const z = mesh.position.z + Math.cos(heading) * move * speed * dt;
 
-    // Stay on the slope.
-    const marginX = slope.width / 2 - 2;
-    const marginZ = slope.depth / 2 - 2;
-    mesh.position.x = THREE.MathUtils.clamp(x, -marginX, marginX);
-    mesh.position.z = THREE.MathUtils.clamp(z, -marginZ, marginZ);
+    // Stay inside the part of the world with detailed ground.
+    const b = terrain.bounds;
+    mesh.position.x = THREE.MathUtils.clamp(x, b.minX, b.maxX);
+    mesh.position.z = THREE.MathUtils.clamp(z, b.minZ, b.maxZ);
 
     // A small bob while walking.
     stepPhase += Math.abs(move) * speed * dt * 0.8;
-    const bob = move !== 0 ? Math.abs(Math.sin(stepPhase)) * 0.25 : 0;
+    const bob = move !== 0 ? Math.abs(Math.sin(stepPhase * 6)) * 0.03 : 0;
 
-    mesh.position.y = slope.heightAt(mesh.position.x, mesh.position.z) + bob;
+    mesh.position.y = terrain.heightAt(mesh.position.x, mesh.position.z) + bob;
     mesh.rotation.y = heading;
   }
 

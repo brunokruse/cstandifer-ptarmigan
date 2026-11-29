@@ -1,6 +1,6 @@
 # web: the playable scene
 
-Spike version, 2026-11-23. Stand-in slope and bird made in code. Every number comes from `data/data.json`, and right now every number there is a placeholder.
+Updated 2026-11-29 on branch `world-balme`: the scene now stands on the real Col de Balme ground (`world/exports/terrain.glb` and `terrain_heights/`, made by `world/source/terrain/`). 1 scene unit = 1 metre; the origin is the Col de Balme pass marker. The bird is still a stand-in. Every number in the panel comes from `data/data.json`, and right now every number there is a placeholder.
 
 ## Run it on your Mac
 
@@ -15,7 +15,7 @@ The page loads `data/data.json`, so it has to be served, not opened as a file.
 3. Open http://localhost:8000/web/ in Chrome or Safari.
 4. To stop, go back to Terminal and press Control and C.
 
-Needs an internet connection each time it loads (Three.js comes from a CDN).
+Needs an internet connection each time it loads (Three.js and its Draco decoder come from a CDN). The first load pulls about 50 MB of terrain from `world/exports/`.
 
 ## Controls
 
@@ -25,24 +25,24 @@ Needs an internet connection each time it loads (Three.js comes from a CDN).
 | Down / S | Walk back |
 | Left, Right / A, D | Turn |
 | Shift | Run |
-| Space | Pause or play the clock |
+| Space | Pause or play the clock (hidden demo key) |
 | Scroll, trackpad or Z | Zoom out to the whole range and back in |
-| Year slider | Jump to any year. The clock keeps running from there. |
+| Year controls (folded in the panel) | For demos: jump to any year. The clock keeps running from there. |
 
-The scene opens on a wide view of the range, then glides down to the bird. The clock starts when it lands. The clock runs at 5 years per minute (set in `src/config.js`). At 2026 the clock stops and asks for a future: strong climate action or business as usual. Dragging back before 2026 clears the choice. The clock stops at 2100 and never loops.
+The scene opens on a wide view over Balme toward Mont Blanc, then glides down to the bird at the pass. The clock starts when it lands. The clock runs at 5 years per minute (set in `src/config.js`). At 2026 the clock stops and asks for a future: strong climate action or business as usual. If nobody answers in 30 seconds it picks one, alternating each loop. Dragging back before 2026 clears the choice. At 2100 it loops back to 1850.
 
 ## What you see
 
 | On screen | Means |
 |---|---|
-| Dark green ground and cone trees | Below the treeline |
-| Dark line on the ground | The treeline |
-| Amber tint, with an amber line at its bottom | The bird's habitat band |
-| White | Above the snowline |
-| Brown path | The hiking trail. Its look (single, widened, braided, restored) comes from `trail_condition`, a placeholder |
-| Dark box near the bottom of the screen | A dated history event from `data.json`, with its sources, shown as the clock passes its year |
-| Dashed tag next to each number | That value's status, in words |
-| Line under the numbers | Whether the bird is inside its band |
+| Ground and far mountains | Real elevation (IGN, swisstopo, Copernicus) with real aerial photos |
+| Plain neutral patches near home | Where glaciers, forest and scrub are today. Left neutral on purpose; they return as layers that change by year |
+| Amber tint, with an amber line at its bottom | The bird's habitat band (placeholder numbers) |
+| Dark box near the bottom of the screen | A dated history event from `data.json`, shown as the clock passes its year; "Read more" opens it in the drawer with its sources |
+| Top-left corner | The year and the bird's height above sea level |
+| "About this scene" (bottom left) | Drawer with what is real, this year's numbers and their status, history so far with sources, demo year controls and credits |
+
+Not drawn yet: trees and treeline, snow, trails, buildings. The old stand-in versions were removed from the scene with the move to real ground.
 
 ## Files
 
@@ -51,26 +51,27 @@ The scene opens on a wide view of the range, then glides down to the bird. The c
 | `index.html` | Page, panel and clock markup, Three.js import map (pinned to 0.160.0) |
 | `style.css` | Panel, clock and banner styles |
 | `src/main.js` | Starts everything and runs the loop |
-| `src/config.js` | Design settings: clock pace, scene scale, walking speed. Not facts. |
+| `src/config.js` | Design settings: clock pace, file locations, bird size and speed, camera views. Not facts. |
+| `src/terrain.js` | Loads the real terrain and its height grids; finds the ground height anywhere; draws the habitat band tint |
 | `src/data.js` | Loads `data.json` and blends values between listed years |
-| `src/slope.js` | Stand-in slope and its ground colors |
-| `src/trees.js` | Stand-in trees that follow the treeline |
-| `src/trail.js` | Stand-in trail; single, widened, braided or restored from `trail_condition` |
-| `src/traces.js` | Stand-in herder's hut and refuge (traces only, no people) |
-| `src/massif.js` | Stand-in Mont Blanc range and glacier above the slope, skyline shaped after the view from Chamonix |
-| `src/bird.js` | Stand-in bird and keyboard walking |
+| `src/slope.js`, `trees.js`, `trail.js`, `traces.js`, `massif.js` | The old stand-in world. No longer loaded; kept until Caitlin decides whether to delete them |
+| `src/bird.js` | Stand-in bird (40 cm) and keyboard walking on the real ground |
 | `src/camera.js` | Third-person camera |
 | `src/clock.js` | Year clock, future choice, stop at the end |
 | `src/hud.js` | Panel and clock text |
 
 ## Tested
 
+2026-11-29 on the real terrain, headless Chrome: loads in about 1.4 s from a local server (about 49 MB), no script errors, the bird follows the ground and stops at the edges, clock, slider, future choice, history markers and zoom work. Check report: `reviews/checks/2026-11-29-web-terrain.md`.
+
+
 2026-11-23 in headless Chromium: loads with no console errors, the bird walks and follows the ground, dragging past 2026 stops at 2026 and asks for a future, choosing one runs on to 2100, values and status tags update. Not yet tested on Caitlin's Mac or in Safari.
 
 ## Credits
 
 - Three.js 0.160.0 (MIT license), https://threejs.org
-- No research sources yet: every number is a spike placeholder.
+- Terrain: IGN (Licence Ouverte 2.0), swisstopo, Copernicus WorldDEM-30, OpenStreetMap (ODbL). Full credits in `world/source/terrain/credits.json`, shown on screen.
+- Panel numbers are still placeholders.
 - Code written with AI help (Claude), directed and reviewed by Caitlin.
 
 ## Publish

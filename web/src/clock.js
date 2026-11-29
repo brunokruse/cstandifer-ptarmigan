@@ -1,8 +1,9 @@
-// The year clock. It runs on its own, can be dragged to any year, and keeps running from there.
-// At today it pauses and asks for a future. At the last year it stops. It never loops.
+// The year clock. It runs on its own like an installation (decision 2026-11-23): 1850 to 2100, then it loops
+// back to the first year. At today it pauses and asks for a future; main.js picks one for the visitor if nobody
+// answers in time. A hidden year slider can jump to any year for demos.
 
-export function createClock({ firstYear, lastYear, todayYear, yearsPerMinute, onNeedFuture }) {
-  const state = { year: firstYear, playing: true, future: null, waitingForChoice: false };
+export function createClock({ firstYear, lastYear, todayYear, yearsPerMinute, onNeedFuture, onLoop }) {
+  const state = { year: firstYear, playing: true, future: null, waitingForChoice: false, loops: 0 };
 
   function setYear(year) {
     let next = Math.min(Math.max(year, firstYear), lastYear);
@@ -34,12 +35,17 @@ export function createClock({ firstYear, lastYear, todayYear, yearsPerMinute, on
   function tick(dt) {
     if (!state.playing) return;
     setYear(state.year + (yearsPerMinute / 60) * dt);
-    if (state.year >= lastYear) state.playing = false;
+    // At the end, start again from the first year.
+    if (state.year >= lastYear) {
+      state.loops += 1;
+      state.future = null;
+      state.year = firstYear;
+      if (onLoop) onLoop(state.loops);
+    }
   }
 
   function togglePlay() {
     if (state.waitingForChoice) return;
-    if (state.year >= lastYear) return;
     state.playing = !state.playing;
   }
 
