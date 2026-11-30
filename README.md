@@ -111,8 +111,9 @@ flowchart LR
   T --> B[world/exports\nterrain.glb + height grids]
   B --> W[web/ Three.js scene]
   D --> W
-  W --> P((Player\nwalks, picks an era, chooses a future))
-  P -->|year, position, chosen future| W
+  C[jsDelivr CDN\nThree.js 0.160] --> W
+  W --> P((Player\nwalks, zooms, chooses a future))
+  P -->|position, zoom, band toggle, chosen future| W
 ```
 
 | Part | Tool | Data or state | Who |
