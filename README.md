@@ -125,6 +125,28 @@ flowchart LR
 | Facts and sources | Markdown | `research/findings/`, `research/sources-log.md` | researcher agent; avian, environmental and historian agents review |
 | Checks | Markdown | `reviews/` | checker and code-reviewer agents |
 
+### System map (where each piece runs)
+Everything is built and played on my Mac; only the map data, the code library and GitHub live online.
+
+```mermaid
+flowchart LR
+  subgraph Online
+    M[Official map data\nIGN, swisstopo, Copernicus, OSM]
+    GH[GitHub\ncstandifer/ptarmigan]
+    CDN[jsDelivr CDN\nThree.js 0.160, Draco decoder]
+  end
+  subgraph Mac[On my Mac]
+    RAW[Raw downloads\nworld/source/dem-raw\nabout 5 GB, not in git]
+    PIPE[Terrain pipeline\nGDAL + Blender scripts]
+    FILES[Game files\nworld/exports, web/, data/data.json]
+    SRV[Local server\npython3 -m http.server]
+  end
+  BR((The game in a browser))
+  M -->|download| RAW --> PIPE --> FILES --> SRV -->|serves| BR
+  CDN -->|loads code| BR
+  FILES -.->|git push| GH
+```
+
 ### Source provenance
 Every number comes from a logged source (145 so far in `research/sources-log.md`) or is marked `missing`. Main sources:
 
