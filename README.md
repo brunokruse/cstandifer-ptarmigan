@@ -126,25 +126,27 @@ flowchart LR
 | Checks | Markdown | `reviews/` | checker and code-reviewer agents |
 
 ### System map (where each piece runs)
-Everything is built and played on my Mac; only the map data, the code library and GitHub live online.
+Two lanes: I direct Claude to build on my Mac, with my OK at every commit, push and tag; players only touch the finished game, and Claude never runs while someone plays. The starred box is the key interaction. Thick arrows are my approval gates; the dotted box is kept off for now.
 
 ```mermaid
 flowchart LR
-  subgraph Online
-    M[Official map data\nIGN, swisstopo, Copernicus, OSM]
-    GH[GitHub\ncstandifer/ptarmigan]
-    CDN[jsDelivr CDN\nThree.js 0.160, Draco decoder]
+  subgraph Build[Build lane: Claude runs only here, while building]
+    direction LR
+    YOU[You, Caitlin\ndirect, decide, approve\nin the Claude app] -->|you direct| CP[Claude project\ncoordinator and threads\nagents draft and review]
+    CP -->|Remote Control| SES[Session on my Mac\nClaude Code, local tools\nGDAL, Blender, Chrome]
+    SES -->|edits files, runs scripts| DIR[~/Desktop/ptarmigan\ncode, data, terrain files\nmap data downloaded here]
+    DIR ==>|commit, my OK| CHK[Pre-push check\nchecks/check.mjs\nstops a failing push]
+    CHK ==>|push and tag, my OK| GH[GitHub\nmain, world-balme\ntag hello-world-week11]
   end
-  subgraph Mac[On my Mac]
-    RAW[Raw downloads\nworld/source/dem-raw\nabout 5 GB, not in git]
-    PIPE[Terrain pipeline\nGDAL + Blender scripts]
-    FILES[Game files\nworld/exports, web/, data/data.json]
-    SRV[Local server\npython3 -m http.server]
+  subgraph Play[Play lane: no Claude, no accounts, nothing saved]
+    direction LR
+    PL[Player\nwalks as the bird] -->|keys, zoom, B, choice| GAME[★ The game, in a browser\nkey interaction: walk while\nthe years change the land]
+    SRV[Local server\npython3 -m http.server] -->|serves files| GAME
+    CDN[jsDelivr CDN\nThree.js 0.160, Draco] -->|loads Three.js| GAME
+    HOST[Online hosting\nnot set up: runs from my Mac for now]
   end
-  BR((The game in a browser))
-  M -->|download| RAW --> PIPE --> FILES --> SRV -->|serves| BR
-  CDN -->|loads code| BR
-  FILES -.->|git push| GH
+  style HOST stroke-dasharray: 5 5
+  style GAME stroke-width:3px
 ```
 
 ### Source provenance
