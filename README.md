@@ -6,7 +6,7 @@
 
 You are a rock ptarmigan above Chamonix, living through what people and a warming climate do to your ground from 1850 to 2100.
 
-Process page for the Hello World final project (SVA MFA Interaction Design, Fall 2026). Milestone: proposal and spike, November 23. Next: prototype Nov 30, dry run Dec 7, final presentation Dec 14.
+Process page for the Hello World final project (SVA MFA Interaction Design, Fall 2026). Milestones: proposal and spike (Nov 23), prototype on the real Col de Balme terrain (Nov 30). Next: dry run Dec 7, final presentation Dec 14.
 
 > Parts marked **Caitlin:** are mine to write. Everything else is drafted from the project files and checked against them.
 
@@ -40,16 +40,16 @@ Why: so we can recognize our impact and visualize the changes we've caused throu
 ### Core experience (sequence)
 | # | Moment | What you see and do |
 |---|---|---|
-| 0 | Opening | The view starts wide: the whole Mont Blanc massif seen from the Chamonix valley. It zooms in to one slope and one bird. At any point you can zoom back out to see the whole massif, then return to the bird. The spike has a stand-in version with a code-made range; real terrain comes with the prototype. |
+| 0 | Opening | The view starts wide: the whole Mont Blanc massif seen from the Chamonix valley. It zooms in to one slope and one bird. At any point you can zoom back out to see the whole massif, then return to the bird. Since the Nov 30 prototype this is the real Col de Balme ground (official elevation and aerial photos), not a code-made range. |
 | 1 | 1850 | You arrive as the bird on wide open alpine ground below the massif, with the glacier right beside you, long and close. Snow lies late. Herders' huts and stone walls below. |
 | 2 | Living there | You walk your territory and do the bird's daily tasks. Which tasks: to be decided for the prototype (candidates: feeding, snow roosting, raising a brood), each checked against sources. |
-| 3 | Time runs | The clock moves at 5 years per minute. Pastures empty and the forest climbs. Trails and refuges appear, then more feet and tents. Instead of scrubbing, you choose a starting era, and the clock carries on from there (draft for the prototype; the spike still has a year slider). |
+| 3 | Time runs | The clock moves at 5 years per minute on its own, like an installation, and loops from 2100 back to 1850. Pastures empty and the forest climbs. Trails and refuges appear, then more feet and tents. Scrubbing is only a hidden demo control (in the prototype: year controls folded into the About drawer). Choosing a starting era is not built. |
 | 4 | 2003 | The first UTMB passes below. A callout marks the race's arrival: runners now circle the massif every summer. |
-| 5 | Today (2026) | The clock pauses. You choose the future: **strong climate action** or **business as usual**. |
+| 5 | Today (2026) | The clock pauses. You choose the future: **strong climate action** or **business as usual**. If nobody chooses in about 30 seconds, it picks, alternating each loop. |
 | 6 | The future | Climate follows the projection for the path you chose, labeled with its emissions pathway. On the action path, land care (repaired trails, booked refuges, protected ground) is shown as "a possible future", not a forecast. |
 | 7 | 2100 | To be decided once the daily tasks are designed. |
 
-People never appear as figures, only as their traces (huts, walls, paths, tents, refuges).
+People appear mostly as their traces (huts, walls, paths, tents, refuges), with two exceptions decided on Nov 29: hikers taking a break at the refuge, and Swiss soldiers resting on the pass during WWII. Farm life is shown through the animals and things (see `docs/decisions.md`).
 
 ### Storyboard (from the spike)
 Screenshots of the spike scene, in order. Everything shown is a stand-in: code-made slope, bird and mountains, and placeholder heights. The history markers are sourced.
@@ -61,6 +61,17 @@ Screenshots of the spike scene, in order. Everything shown is a stand-in: code-m
 | ![1951 with the Tour du Mont Blanc marker](docs/storyboard/3-tmb-1951.png) | **3. People arrive, 1951.** History markers appear as the clock passes, here the Tour du Mont Blanc being waymarked (S24). |
 | ![The future choice at 2026](docs/storyboard/4-choice-2026.png) | **4. Today, 2026.** The trees have reached you and the trail is braided. The clock stops: you choose a future. |
 | ![Wide view in 2100, business as usual](docs/storyboard/5-wide-2100.png) | **5. 2100, business as usual.** Pulled back to the whole range: forest has climbed over your old ground and the band has shrunk toward the top. |
+
+### Prototype (Nov 30)
+Screenshots of the prototype on the real ground. The bird is still a stand-in and every number drawn by year is a placeholder.
+
+| | |
+|---|---|
+| ![Wide view over Col de Balme to Mont Blanc, 1852](docs/storyboard/prototype-1-wide.png) | **Wide view.** Real elevation and aerial photos. A one-line history note appears as the clock passes a dated event, with "Read more". |
+| ![Close behind the bird with the habitat band on](docs/storyboard/prototype-2-bird-band.png) | **As the bird.** The year and your height sit in the corner. Press B to show your habitat band close up; a key explains it. |
+| ![The About drawer open](docs/storyboard/prototype-3-about.png) | **About this scene.** What is real, this year's numbers with their labels, history so far with sources, demo year controls and credits. |
+
+**Caitlin:** prototype prediction, what happened with the tester, and what you take from it.
 
 ### How the world tells you what is real
 Every value in the scene carries one of these labels, and the viewer can see which is which.
@@ -96,7 +107,9 @@ Human traces become a few fixed props that switch on by year, instead of trails 
 flowchart LR
   R[research/\nfindings + sources log] --> E[Expert reviews\navian, environment, history]
   E --> D[data/data.json\nevery number + its label]
-  B[Blender\nterrain.glb, bird.glb] --> W[web/ Three.js scene]
+  G[Official map data\nIGN, swisstopo, Copernicus, OSM] --> T[world/source/terrain\nGDAL + Blender scripts]
+  T --> B[world/exports\nterrain.glb + height grids]
+  B --> W[web/ Three.js scene]
   D --> W
   W --> P((Player\nwalks, picks an era, chooses a future))
   P -->|year, position, chosen future| W
@@ -104,14 +117,15 @@ flowchart LR
 
 | Part | Tool | Data or state | Who |
 |---|---|---|---|
-| Terrain, props, bird | Blender, glTF | `world/exports/terrain.glb`, `bird.glb` | world-builder agent, Caitlin approves |
+| Terrain | GDAL, Blender, glTF | `world/exports/terrain.glb` and `terrain_heights/`, built by `world/source/terrain/` (run order in its README) | world-builder work, Caitlin approves |
+| Props, bird | Blender, glTF | `bird.glb` (not built yet; the bird is a code-made stand-in) | world-builder agent, Caitlin approves |
 | Every number the scene uses | JSON | `data/data.json` (format in `data/README.md`) | data-scientist agent |
 | Scene, walking, camera, clock, choice | Three.js | current year, bird position, chosen future, clock running or paused | engine-developer agent |
 | Facts and sources | Markdown | `research/findings/`, `research/sources-log.md` | researcher agent; avian, environmental and historian agents review |
 | Checks | Markdown | `reviews/` | checker and code-reviewer agents |
 
 ### Source provenance
-Every number comes from a logged source (51 so far in `research/sources-log.md`) or is marked `missing`. Main sources:
+Every number comes from a logged source (145 so far in `research/sources-log.md`) or is marked `missing`. Main sources:
 
 | Layer | Source | Years |
 |---|---|---|
@@ -121,12 +135,13 @@ Every number comes from a logged source (51 so far in `research/sources-log.md`)
 | Treeline | CREA Mont-Blanc (about +60 m since the 1950s) | 1950s to 2017 |
 | Ptarmigan | CREA projection, Swiss elevation studies, Imperio et al. 2013 | about 1984 to 2090 |
 | Futures | Dumont et al. 2025, Verfaillie et al. 2018 (emissions pathways named) | to 2100 |
-| Land use and trails | Trail restoration reports, TMB history, refuge history, reservation news | 1740s to 2026 |
+| Land use and trails | Trail restoration reports, TMB history, refuge history, reservation news, IGN aerial photos 1952 to 2023 | 1740s to 2026 |
+| Terrain and aerial photos | IGN RGE ALTI, LiDAR HD and BD ORTHO; swisstopo swissALTI3D and SWISSIMAGE; Copernicus GLO-30; OpenStreetMap outlines | photos flown 2017 to 2025 |
 
 Known gaps: no published treeline or habitat reconstruction for Mont Blanc before the 1950s. The CREA ptarmigan projection names no emissions pathway, so the bird's strong-action future is `missing` for now. Treeline rise is partly people leaving the pastures, not climate alone.
 
 ### Resource needs
-- Terrain: Copernicus DEM GLO-30, downloaded on my Mac (blocked from the cloud workspace). The zoom-out needs terrain for the whole massif and valley, not just the slope: a coarse wide model plus a detailed slope.
+- Terrain: built on my Mac from IGN, swisstopo and Copernicus elevation data and aerial photos (about 5 GB of raw downloads, kept out of git). Three levels of detail: 2 m near the pass, 10 m for the home slopes, 40 m for the far massif.
 - Blender and a browser. No paid services.
 - **Caitlin:** anything else (time, help, hardware).
 
@@ -159,23 +174,26 @@ Full record: [`docs/spike.md`](docs/spike.md)
 - Repo: https://github.com/cstandifer/ptarmigan. This version is tagged `hello-world-week11` (prototype on the real Col de Balme terrain, 2026-11-30): https://github.com/cstandifer/ptarmigan/tree/hello-world-week11
 - Earlier: `hello-world-week10` (proposal and spike, 2026-11-23): https://github.com/cstandifer/ptarmigan/tree/hello-world-week10
 - Plain files, no build step: `web/index.html` plus `web/src/*.js` (one job per file). Three.js 0.160.0, pinned from jsDelivr through an import map.
-- Data: `data/data.json` in spike mode. Every value is `placeholder` with round numbers and the note "spike stand-in". `habitat_share` is left `missing` on purpose. The shape for the two futures is in `data/methods.md`.
+- Terrain: `world/exports/terrain.glb` (about 34 MB) and `world/exports/terrain_heights/` (height grids the bird walks on), made by the scripts in `world/source/terrain/`.
+- Data: `data/data.json` is still in spike mode. Every value is `placeholder` with round numbers and the note "spike stand-in". `habitat_share` is left `missing` on purpose. The shape for the two futures is in `data/methods.md`.
 
-### How to run the spike
+### How to run it
 1. In Terminal: `cd ~/Desktop/ptarmigan`
 2. Run `python3 -m http.server 8000`
-3. Open http://localhost:8000/web/ in Chrome or Safari. It must be served this way because it loads `data.json`. It needs internet on every load, for Three.js.
+3. Open http://localhost:8000/web/ in Chrome or Safari. It must be served this way because it loads `data.json` and the terrain. It needs internet on every load, for Three.js. The first load pulls about 50 MB of terrain.
 4. Press Control+C in Terminal to stop.
 
 | Control | Does |
 |---|---|
 | Arrows or WASD | Walk |
 | Shift | Run |
-| Space | Pause or resume the clock |
-| Slider | Jump to any year; the clock continues from there |
 | Mouse wheel or Z | Zoom out to the wide view and back |
+| B or "Show habitat band" | Keep the habitat band visible close up |
+| "About this scene" | Open the drawer: what is real, numbers and labels, history, credits, demo year controls |
+| Escape | Close the drawer |
+| Space | Pause or resume the clock (hidden demo key) |
 
-The clock runs 5 years per minute, pauses at 2026 for "Strong climate action" or "Business as usual", and stops at 2100. Full file map and what was tested: `web/README.md`. Checker report: `reviews/checks/2026-11-23.md`.
+The clock runs 5 years per minute, pauses at 2026 for "Strong climate action" or "Business as usual" (picking one after about 30 seconds if nobody does), and loops from 2100 back to 1850. Full file map and what was tested: `web/README.md`. Checker reports: `reviews/checks/2026-11-23.md`, `2026-11-29-terrain-build.md`, `2026-11-29-web-terrain.md`.
 
 ### How to inspect
 | To see | Open |
@@ -202,7 +220,9 @@ AI helps develop the software and research. It does not run inside the experienc
 ### Source credits
 All sources, links, access dates and licenses: `research/sources-log.md`. Papers are cited for facts and numbers only; no text is copied. Conceptual reference: James Bridle, *Ways of Being* (2022).
 
-Code library: Three.js 0.160.0 (MIT license). In the spike, treeline, snow and habitat values are placeholders; the history markers are sourced (see `research/sources-log.md`).
+Code library: Three.js 0.160.0 (MIT license). Treeline, snow and habitat values are still placeholders; the history markers are sourced (see `research/sources-log.md`).
+
+Terrain data: IGN (Licence Ouverte 2.0); ©swisstopo; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA, all rights reserved (the full notice and liability sentence are shown in the scene's About drawer); © OpenStreetMap contributors (ODbL). Details: `world/source/terrain/credits.json`.
 
 ### Privacy check (initial)
 - Runs locally and collects nothing: no personal data, no accounts, no tracking.
@@ -211,8 +231,8 @@ Code library: Three.js 0.160.0 (MIT license). In the spike, treeline, snow and h
 ### Accessibility check (initial)
 - Keyboard only, no mouse needed. Space pauses the clock.
 - Status is shown in words (a dashed PLACEHOLDER tag), not color alone.
-- An on-screen banner says the slope, the bird and all numbers are stand-ins. A legend explains the labels, the bird's height line carries a status tag, and the future choice says both futures are placeholders with no study yet.
-- Not yet done: screen reader narration of the world, a reduced-motion setting, color contrast testing. On phone widths the panel covers the banner.
+- A line along the bottom always says the numbers are placeholders and the bird is a stand-in. The About drawer lists every number with its label; the keys for the treeline and band colours say they are placeholders; the future choice says both futures have no study yet.
+- Not yet done: screen reader narration of the world, a reduced-motion setting, color contrast testing, phone layout.
 
 ---
 
