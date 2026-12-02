@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { config } from './config.js';
 import { loadData, valueAt, stateAt, eventsFor } from './data.js';
 import { loadTerrain } from './terrain.js';
+import { Sky } from 'three/addons/objects/Sky.js';
 import { createBird } from './bird.js';
+import { createGroundDetail } from './ground-detail.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
 import { renderPanel, renderClock, showEvent, clearHistory } from './hud.js';
@@ -17,18 +19,43 @@ const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
+// Tone mapping squeezes bright light into the screen's range the way a camera does, so snow stays white instead of
+// clipping. ACES Filmic is Caitlin's choice (2026-12-01): closer to her Blender renders than AgX, which was also tried.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#a9c3e3');
 // Mountain haze. A look choice: thin near the bird, thicker toward the far peaks.
 scene.fog = new THREE.Fog('#a9c3e3', 4000, 70000);
-scene.add(new THREE.HemisphereLight('#dfeaf7', '#5a5448', 1.0));
+// Turned down in the PBR lighting test: the sky light below now does most of this job for the ground.
+// The bird and props are not PBR materials, so they still need some of it.
+scene.add(new THREE.HemisphereLight('#dfeaf7', '#5a5448', 0.3));
 // Morning sun from the south-east, as in the photo-matched previews (azimuth 125, elevation 33 degrees).
-const sun = new THREE.DirectionalLight('#fff3e3', 2.2);
+// Weaker than before (was 2.2): the aerial photo already holds the real day's sun and shadows, so a strong sun
+// lights them a second time.
+const sun = new THREE.DirectionalLight('#fff3e3', 1.0);
 const sunAz = THREE.MathUtils.degToRad(125);
 const sunEl = THREE.MathUtils.degToRad(33);
 sun.position.set(Math.sin(sunAz) * Math.cos(sunEl), Math.sin(sunEl), -Math.cos(sunAz) * Math.cos(sunEl)).multiplyScalar(10000);
 scene.add(sun);
+
+// Light from the whole sky (image-based lighting, the "environment" in PBR). A sky model from the three.js Sky addon,
+// with its sun in the same place as the sun light, is baked once into an environment map. The terrain is a PBR
+// material (MeshStandardMaterial, from terrain.glb), so it takes soft light from this sky: bluer from above,
+// brighter toward the sun. The visible sky stays the flat colour above. Look choices, not data.
+const SKY_LIGHT_STRENGTH = 0.5;
+{
+  const sky = new Sky();
+  sky.material.uniforms.sunPosition.value.copy(sun.position).normalize();
+  sky.material.uniforms.turbidity.value = 2; // low haze: clear mountain air
+  sky.material.uniforms.rayleigh.value = 1;
+  const skyScene = new THREE.Scene();
+  skyScene.add(sky);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(skyScene).texture;
+  pmrem.dispose();
+}
 
 // The real ground.
 const loading = document.getElementById('loading');
@@ -40,6 +67,7 @@ try {
   throw err;
 }
 scene.add(terrain.group);
+terrain.group.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = SKY_LIGHT_STRENGTH; });
 loading.hidden = true;
 
 // Full credits come from the terrain files themselves, so the screen and the data never disagree.
@@ -50,6 +78,28 @@ document.getElementById('credits').innerHTML =
 
 const bird = createBird(config, terrain);
 scene.add(bird.mesh);
+
+// Close-up grass, wildflowers and lichen-crusted stones around the bird (web/src/ground-detail.js). A look, the same
+// in every year. Hidden when the camera pulls back, where it is far too small to see.
+const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heightsUrl });
+scene.add(groundDetail.group);
+terrain.setStonyMap(groundDetail.types.stonyTexture());
+
+// Ground-type check view: add ?ground to the address (web/src/ground-view.js). For checking the land-cover maps.
+const groundParam = new URLSearchParams(location.search).get('ground');
+if (groundParam !== null) {
+  const { createGroundView } = await import('./ground-view.js');
+  scene.add(createGroundView({ terrain, types: groundDetail.types, raw: groundParam === 'raw', ledges: groundParam === 'ledges' }).mesh);
+}
+
+// Frame counter for testing on a real machine: add ?fps to the address. Not shown otherwise.
+const fpsBox = new URLSearchParams(location.search).has('fps') ? document.createElement('div') : null;
+if (fpsBox) {
+  fpsBox.style.cssText = 'position:fixed;left:8px;top:96px;font:12px/1.4 monospace;background:#000a;color:#fff;padding:4px 6px;z-index:9';
+  document.body.append(fpsBox);
+}
+let fpsFrames = 0;
+let fpsStart = performance.now();
 
 // Marker that shows where the bird is when zoomed out.
 const marker = new THREE.Mesh(
@@ -202,6 +252,18 @@ function frame() {
   clock.tick(dt);
   bird.update(dt);
   view.update(bird.mesh, bird.heading(), dt);
+  groundDetail.group.visible = view.zoom() < 0.6;
+  groundDetail.update(bird.mesh.position); // builds a few tiles a frame, even while hidden, so they are ready
+  if (fpsBox) {
+    fpsFrames++;
+    const now = performance.now();
+    if (now - fpsStart > 1000) {
+      const c = groundDetail.counts();
+      fpsBox.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsStart))} fps | tufts ${c.tufts} flowers ${c.flowers} stones ${c.stones} tiles ${c.tiles}`;
+      fpsFrames = 0;
+      fpsStart = now;
+    }
+  }
 
   // Start the clock once the opening shot has landed on the bird.
   // (or a few seconds after the glide was due, so zooming out during the opening never stops the clock).
@@ -246,3 +308,4 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+

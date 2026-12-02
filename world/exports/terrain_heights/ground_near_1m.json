@@ -1,0 +1,63 @@
+{
+ "file": "ground_near_1m.png",
+ "grid": "same cells as near_1m (2500 x 2500, 1 m, row 0 = north edge)",
+ "sources": {
+  "swiss": "swissTLM3D 2026-02 TLM_BODENBEDECKUNG, (c)swisstopo (S182)",
+  "french": "IGN OCS GE 2.0 Haute-Savoie 2023 (S183)"
+ },
+ "our_rule": "French bare ground split by slope at 40 degrees (values 5 and 6). A look choice, not data.",
+ "values": {
+  "0": {
+   "name": "meadow",
+   "from": "default: no land-cover class (Swiss side) or herbaceous CS2.2.1 (French side)"
+  },
+  "1": {
+   "name": "scree",
+   "from": "swissTLM3D Lockergestein"
+  },
+  "2": {
+   "name": "sparse scree",
+   "from": "swissTLM3D Lockergestein locker"
+  },
+  "3": {
+   "name": "rock",
+   "from": "swissTLM3D Fels"
+  },
+  "4": {
+   "name": "sparse rock",
+   "from": "swissTLM3D Fels locker"
+  },
+  "5": {
+   "name": "scree (our rule)",
+   "from": "OCS GE CS1.2.1 bare ground, slope under 40 degrees"
+  },
+  "6": {
+   "name": "rock (our rule)",
+   "from": "OCS GE CS1.2.1 bare ground, slope 40 degrees or more"
+  },
+  "7": {
+   "name": "shrubs",
+   "from": "swissTLM3D Gebueschwald, Gehoelzflaeche; OCS GE CS2.1.2"
+  },
+  "8": {
+   "name": "trees",
+   "from": "swissTLM3D Wald; OCS GE CS2.1.1.x"
+  },
+  "9": {
+   "name": "water",
+   "from": "swissTLM3D Stehende Gewaesser; OCS GE CS1.2.2"
+  },
+  "10": {
+   "name": "wetland",
+   "from": "swissTLM3D Feuchtgebiet"
+  },
+  "11": {
+   "name": "built or track",
+   "from": "OCS GE CS1.1.x"
+  },
+  "12": {
+   "name": "snow or glacier",
+   "from": "OCS GE CS1.2.3; swissTLM3D Gletscher"
+  }
+ }
+}

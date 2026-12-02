@@ -1,0 +1,11 @@
+{
+ "file": "outcrop_ledges_near_2m.png",
+ "grid": "1250 x 1250 cells of 2 m over the near_1m area (x from -1250, row 0 = north edge at +1000 m north)",
+ "encoding": "8 bit; offset_m = (value / 255 - 0.5) * 2 * 3.0",
+ "what": "Height offset that turns mapped solid rock into ledges (a look on real placement; see the script)",
+ "from": "ground_near_1m values 3, 4 (swissTLM3D Fels, S182) and 6 (French bare ground >= 40 degrees, our rule, S183)",
+ "step_m_min": 1.5,
+ "tread_m": 6.0,
+ "lift_m": 0.8,
+ "fade_m": 6
+}
