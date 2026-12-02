@@ -1,0 +1,117 @@
+{
+ "what": "Elevation of cells inside each publisher outline, core box 8 x 8 km around Col de Balme",
+ "grid": "core_10m.tif (10 m, UTM 32N, box 338911-346911 E, 5092980-5100980 N)",
+ "note": "max is sensitive to small mapping errors; p99 and p95 are steadier. Different maps, scales and class rules: compare with care. 1863 covers the French side only.",
+ "computed_by": "world/source/terrain/forest_edges_stats.py (our computation on the publishers' outlines)",
+ "classes": {
+  "1863 forest, French side (BD CARTO Etat-major EM9.1)": {
+   "cells_10m": 78490,
+   "area_ha": 784.9,
+   "max_m": 2088.0,
+   "p99_m": 1989.0,
+   "p95_m": 1896.0,
+   "median_m": 1579.0
+  },
+  "2023 trees, French side (OCS GE CS2.1.1.x)": {
+   "cells_10m": 124048,
+   "area_ha": 1240.5,
+   "max_m": 2183.0,
+   "p99_m": 1974.0,
+   "p95_m": 1874.0,
+   "median_m": 1533.0
+  },
+  "2023 shrubs, French side (OCS GE CS2.1.2)": {
+   "cells_10m": 42550,
+   "area_ha": 425.5,
+   "max_m": 2797.0,
+   "p99_m": 2659.0,
+   "p95_m": 2527.0,
+   "median_m": 1910.0
+  },
+  "2023 forest, Swiss side (swissTLM3D 2026-02 release, revised 2023: Wald + Wald offen)": {
+   "cells_10m": 28948,
+   "area_ha": 289.5,
+   "max_m": 2391.0,
+   "p99_m": 2223.0,
+   "p95_m": 2115.0,
+   "median_m": 1733.0
+  },
+  "2023 shrub forest, Swiss side (swissTLM3D 2026-02 release, revised 2023: Gebueschwald)": {
+   "cells_10m": 7252,
+   "area_ha": 72.5,
+   "max_m": 2222.0,
+   "p99_m": 2112.0,
+   "p95_m": 2060.0,
+   "median_m": 1842.0
+  }
+ },
+ "today_on_1863_classes": {
+  "EM1.1": {
+   "class_ha_in_box": 9.3,
+   "trees_2023_ha": 0.6,
+   "shrubs_2023_ha": 0.0
+  },
+  "EM1.2": {
+   "class_ha_in_box": 2.4,
+   "trees_2023_ha": 0.6,
+   "shrubs_2023_ha": 0.1
+  },
+  "EM4.1": {
+   "class_ha_in_box": 183.9,
+   "trees_2023_ha": 64.1,
+   "shrubs_2023_ha": 0.7
+  },
+  "EM7.1": {
+   "class_ha_in_box": 283.2,
+   "trees_2023_ha": 121.5,
+   "shrubs_2023_ha": 1.9
+  },
+  "EM8.1": {
+   "class_ha_in_box": 1989.1,
+   "trees_2023_ha": 340.3,
+   "shrubs_2023_ha": 322.0
+  },
+  "EM9.1": {
+   "class_ha_in_box": 784.9,
+   "trees_2023_ha": 632.2,
+   "shrubs_2023_ha": 97.5
+  },
+  "EM10.3": {
+   "class_ha_in_box": 1.9,
+   "trees_2023_ha": 0.1,
+   "shrubs_2023_ha": 0.0
+  },
+  "EM14.1": {
+   "class_ha_in_box": 129.5,
+   "trees_2023_ha": 0.0,
+   "shrubs_2023_ha": 0.3
+  },
+  "EM15.1": {
+   "class_ha_in_box": 1018.8,
+   "trees_2023_ha": 81.1,
+   "shrubs_2023_ha": 3.0
+  }
+ },
+ "french_trees_by_height": {
+  "1800_m_and_up": {
+   "forest_1863_ha": 113.7,
+   "trees_2023_ha": 140.2,
+   "trees_2023_outside_1863_forest_ha": 79.0
+  },
+  "1900_m_and_up": {
+   "forest_1863_ha": 37.4,
+   "trees_2023_ha": 43.1,
+   "trees_2023_outside_1863_forest_ha": 34.9
+  },
+  "2000_m_and_up": {
+   "forest_1863_ha": 6.1,
+   "trees_2023_ha": 8.9,
+   "trees_2023_outside_1863_forest_ha": 8.8
+  },
+  "2100_m_and_up": {
+   "forest_1863_ha": 0.0,
+   "trees_2023_ha": 1.7,
+   "trees_2023_outside_1863_forest_ha": 1.7
+  }
+ }
+}
