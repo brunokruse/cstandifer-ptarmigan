@@ -1,0 +1,74 @@
+{
+  "note": "Far cards: two side-on pictures per tree. file is the picture taken from local +z (glTF; camera looking toward -z), file_90 the one taken from local +x. Each is width_m by height_m with its bottom edge base_at_bottom_m below the ground point. The engine draws one upright quad that turns to face the camera and shows the picture taken closest to the view (web/src/plant-cards.js). Alpha-test at 0.5, no blending. The tree's own scale is the GLB's (tree_height_m); scale cards by the same factor.",
+  "tree_height_m": 12.0,
+  "cards": {
+    "conifer": {
+      "file": "conifer_card.png",
+      "file_90": "conifer_card_90.png",
+      "height_m": 12.24,
+      "width_m": 8.03,
+      "base_at_bottom_m": 0.12,
+      "pixels": [
+        336,
+        512
+      ]
+    },
+    "larch": {
+      "file": "larch_card.png",
+      "file_90": "larch_card_90.png",
+      "height_m": 12.24,
+      "width_m": 7.65,
+      "base_at_bottom_m": 0.12,
+      "pixels": [
+        320,
+        512
+      ]
+    },
+    "green_alder": {
+      "file": "green_alder_card.png",
+      "file_90": "green_alder_card_90.png",
+      "height_m": 2.24,
+      "width_m": 5.98,
+      "base_at_bottom_m": 0.08,
+      "pixels": [
+        256,
+        96
+      ],
+      "from_variant": "green_alder_1"
+    },
+    "rhododendron": {
+      "file": "rhododendron_card.png",
+      "file_90": "rhododendron_card_90.png",
+      "height_m": 0.73,
+      "width_m": 1.46,
+      "base_at_bottom_m": 0.1,
+      "pixels": [
+        256,
+        128
+      ],
+      "from_variant": "rhododendron_1"
+    },
+    "juniper": {
+      "file": "juniper_card.png",
+      "file_90": "juniper_card_90.png",
+      "height_m": 0.4,
+      "width_m": 2.11,
+      "base_at_bottom_m": 0.06,
+      "pixels": [
+        256,
+        48
+      ],
+      "from_variant": "juniper_1",
+      "file_top": "juniper_card_top.png",
+      "top_width_m": 2.11,
+      "top_depth_m": 1.45,
+      "top_lift_m": 0.05,
+      "top_pixels": [
+        256,
+        176
+      ],
+      "top_orientation": "image top toward local -z (glTF), image right toward local +x"
+    }
+  },
+  "note_shrubs": "Shrub cards are rendered from variant _1 of each species (green_alder_1, rhododendron_1, juniper_1); scale them with the variant they stand in for. Same two side-on pictures as the trees, drawn as one camera-facing card. juniper also has file_top: a view from straight above, for one flat quad lying on the ground (top_width_m along local x, top_depth_m along local z), centred on the ground point and raised top_lift_m. Used for juniper, whose side view is a thin strip."
+}

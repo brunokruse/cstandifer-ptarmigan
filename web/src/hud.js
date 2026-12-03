@@ -41,7 +41,8 @@ export function renderPanel({ year, futureLabel, values, birdMeters }) {
 function birdLine(m, { treeline, bandLow, bandHigh }) {
   const here = `${meters(m)}.`;
   if (bandLow.value === null) return `${here} Habitat band unknown.`;
-  // The treeline is drawn as a tint, not as trees, so this says "below the treeline" rather than "in the trees".
+  // The treeline here is the placeholder height from data.json, not the drawn trees (those follow the forest maps),
+  // so this says "below the treeline" rather than "in the trees".
   if (treeline.value !== null && m < treeline.value) return `${here} Below the treeline. Not your ground.`;
   if (m < bandLow.value) return `${here} Below your habitat band.`;
   if (m > bandHigh.value) return `${here} Above your habitat band.`;
@@ -86,4 +87,62 @@ export function showEvent(event, onReadMore) {
 export function clearHistory() {
   seen.clear();
   el('history').innerHTML = '';
+}
+
+// The forest and scrub line, top right: for each layer, which real map each side shows this year, with its status
+// in words. Tree and shrub species are never named (decision 2026-12-02).
+const sideNames = { fr: 'French side', ch: 'Swiss side' };
+const layerNames = { forest: 'Forest', scrub: 'Scrub' };
+const tag = (words) => `<span class="status">${words}</span>`;
+
+// newest: the newest map year of any track. A map held past it stands in for the future (Caitlin, 2026-12-02:
+// "2023 map held, future not mapped"). One held before it stands in for years its own series did not map; when a
+// newer map of that side exists in data.json but is not drawn (laterUnused), the label says so, and says when it
+// was made another way (Caitlin, 2026-12-03).
+function describeTrack(state, year, newest, laterUnused) {
+  switch (state.kind) {
+    case 'map':
+      return `${state.step.year} map ${tag(state.step.status)}`;
+    case 'between':
+      return `changing from the ${state.from.year} map ${tag(state.from.status)} to the ${state.to.year} map ${tag(state.to.status)}; years between not mapped ${tag('placeholder transition')}`;
+    case 'held': {
+      if (year >= newest + 1) return `${state.step.year} map held, future not mapped ${tag('placeholder')}`;
+      const later = laterUnused(state.step);
+      if (!later) return `${state.step.year} map held, later years not mapped ${tag('placeholder')}`;
+      const how = later.sameSources ? 'is not used' : 'uses a different method and is not used';
+      return `${state.step.year} map held; the ${later.year} map ${how} ${tag('placeholder')}`;
+    }
+    default:
+      return `no data ${tag('missing')}`;
+  }
+}
+
+let lastVegetation = '';
+export function renderVegetation(layers, year, holdAfterLast) {
+  const newest = Math.max(...layers.layers.flatMap((layer) => layers.sides.flatMap((side) => layers.tracks[layer][side].map((s) => s.year))));
+  const html = layers.layers.map((layer) => {
+    const parts = layers.sides.map((side) => ({ side, text: describeTrack(layers.stateAt(layer, side, year, holdAfterLast), year, newest,
+      (step) => layers.laterUnusedMap(layer, side, step)) }));
+    const body = parts.every((p) => p.text === parts[0].text)
+      ? `Both sides: ${parts[0].text}`
+      : parts.map((p) => `${sideNames[p.side]}: ${p.text}`).join('. ');
+    return `<p><span><strong>${layerNames[layer]}.</strong> ${body}.</span></p>`;
+  }).join('');
+  if (html === lastVegetation) return;
+  lastVegetation = html;
+  el('vegetation-key').innerHTML = html;
+}
+
+// The projected natural forest limit line (timberline.js), top right, after today. shown: { entry, amount } or null.
+// Says what the line is and is not, its status, its pathway and model, and that its fade-in timing is a placeholder.
+let lastTimberline = '';
+export function renderTimberline(shown) {
+  const box = el('timberline-key');
+  const html = shown
+    ? `<span><strong>Projected natural forest limit ${shown.entry.period}</strong>, ${shown.entry.pathway} (FOEN model ${shown.entry.model}), Swiss side: where climate would allow forest, with people and shrub forest left out of the model; not where trees stand ${tag(shown.entry.status)}. Dashed pale line on the ground, labelled. ${shown.amount < 1 ? `Fading in until ${shown.entry.first_year}` : `Faded in from today to ${shown.entry.first_year}`} ${tag('placeholder timing')}.</span>`
+    : '';
+  if (html === lastTimberline) return;
+  lastTimberline = html;
+  box.hidden = !shown;
+  box.innerHTML = html;
 }

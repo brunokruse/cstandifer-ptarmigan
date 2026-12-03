@@ -19,6 +19,8 @@
   <div id="loading" role="status" aria-live="polite">Loading the Col de Balme terrain (about 50 MB)...</div>
 
   <div id="you-label" aria-hidden="true">You</div>
+  <!-- Sits on the projected natural forest limit line after today (timberline.js). The HUD line says the same. -->
+  <div id="timberline-label" aria-hidden="true"></div>
 
   <!-- Always on screen: just the year and the bird's height. Everything else is in the About drawer. -->
   <section id="corner" aria-live="off">
@@ -29,7 +31,10 @@
 
   <!-- What the colours on the ground mean. The band key appears whenever the band is visible. -->
   <section id="map-key" aria-label="Key">
-    <p><span class="swatch" style="background:#2f4a2b"></span>Dark green: below this year's treeline height near home, where forest could grow (placeholder numbers; meadows, villages and rock are not told apart yet)</p>
+    <!-- Forest and scrub: which real map each side shows this year, with its status (hud.js, renderVegetation). -->
+    <div id="vegetation-key"></div>
+    <!-- After today: the projected natural forest limit on the chosen pathway (hud.js, renderTimberline). -->
+    <p id="timberline-key" hidden></p>
     <p id="band-key" hidden><span class="swatch" style="background:#e0a23a"></span>Amber: the height range set for your habitat this year, as a rock ptarmigan (placeholder numbers). The darker line is its lower edge.</p>
   </section>
 
@@ -50,7 +55,8 @@
 
     <section>
       <h3>What is real</h3>
-      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, forest, scrub, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. The treeline is drawn as a dark green tint; snow is not drawn yet. The bird is a stand-in.</p>
+      <p>Real ground and aerial photos at Col de Balme (French side flown 2023 and 2025, Swiss side 2017 to 2023). Near home, glaciers, trails and buildings are left out on purpose; they return later as layers that change by year. The far mountains show today's ice and forest in every year, 1850 included. Snow is not drawn yet. The bird is a stand-in.</p>
+      <p>Trees and shrubs stand where the real forest and scrub maps put them, for the years those maps were made (top right says which map, and its status). A side with no map yet is bare. After a side's last map, that map is held and labelled a placeholder. Between two maps, each plant that differs grows or shrinks at a steady rate across the gap: the years between were not mapped, so this is a placeholder transition, not a record. Tree heights follow the Swiss forest lidar (measured, FOEN 2021) by the height of the ground: taller low down, shorter near the treeline. The French side borrows the Swiss heights. On the French side the 1863 and 2023 maps were made by different methods (the 1863 map's positions can be off by 41 to 95 m, S273), so part of the growth between them may come from the mapping, not the trees; where the forest did grow, it is part people leaving the high pastures, part warming, not climate alone. How many plants, which kinds and the shrub sizes are a look, not a survey. Where today's photo was not cleared, it can still show today's shrubs in years with none.</p>
       <p>Up close, the grass, wildflowers and lichen-crusted stones are a look, not a survey. Where they grow follows the aerial photo (green for turf, grey for rock) and leaves out today's tracks and buildings, but their kinds and numbers are not measured, and they look the same in every year.</p>
     </section>
 
@@ -60,7 +66,6 @@
       <ul id="values"></ul>
       <p id="bird-status"></p>
       <ul id="legend">
-        <li><span class="swatch" style="background:#2f4a2b"></span>Below the treeline height (dark green, near home only; it fades out toward the edge of the detailed ground)</li>
         <li><span class="swatch" style="background:#e0a23a"></span>Your habitat band (amber tint, darker line at its bottom; B key or button to keep it on)</li>
       </ul>
     </section>
@@ -83,7 +88,12 @@
 
     <section>
       <h3>Credits</h3>
+      <!-- Terrain credits: main.js fills this paragraph from world/source/terrain/credits.json when the terrain loads. -->
       <p id="credits">Elevation and aerial photos: IGN (Licence Ouverte 2.0), ©swisstopo, Copernicus. Map data © OpenStreetMap contributors (ODbL). Full credits load with the terrain.</p>
+      <!-- Forest, scrub and forest limit sources, with licences as recorded in research/sources-log.md (S182 to S294). -->
+      <p>Forest and scrub maps: IGN, BD CARTO État-major and BD Forêt v1 and v2 (Licence Ouverte 2.0), and OCS GE; ©swisstopo, swissTLM3D; Swiss Federal Statistical Office (BFS), Arealstatistik. Projected natural forest limit and tree heights: Swiss Federal Office for the Environment (FOEN/BAFU), upper timberline model and NFI vegetation height model (lidar), via opendata.swiss.</p>
+      <!-- CC BY 4.0 requires this credit wherever the work is shown (world/source/trees/SKETCHFAB_CREDITS.md). -->
+      <p>Tree models, modified for the scene (slimmed, rescaled, some foliage pictures replaced or left out, and rendered to flat pictures for distant trees): based on <a href="https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca" target="_blank" rel="noopener">"Larch tree"</a> by <a href="https://sketchfab.com/intice184" target="_blank" rel="noopener">Georgeous (intice184)</a> and <a href="https://sketchfab.com/3d-models/realistic-hd-norway-spruce-143-74b108c677bc4f3ea1dbe071a4ec40de" target="_blank" rel="noopener">"Realistic HD Norway spruce (1/43)"</a> by <a href="https://sketchfab.com/PlantCatalog" target="_blank" rel="noopener">PlantCatalog</a>, both on Sketchfab, licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Shrub leaf and bark textures: ambientCG (CC0).</p>
     </section>
   </aside>
 

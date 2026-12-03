@@ -1,0 +1,22 @@
+{
+ "conifer_lod1": {
+  "triangles": 2350,
+  "foliage_cards_kept": "328 of 2245",
+  "foliage_triangles": "1900 of 9347",
+  "bark_triangles_before": 1957,
+  "card_enlargement": 1.48,
+  "height_m": 12.0,
+  "glb_KB": 325,
+  "full_tree_triangles": 11304
+ },
+ "larch_lod1": {
+  "triangles": 2349,
+  "foliage_cards_kept": "113 of 441",
+  "foliage_triangles": "1699 of 6711",
+  "bark_triangles_before": 3384,
+  "card_enlargement": 1.5,
+  "height_m": 12.0,
+  "glb_KB": 178,
+  "full_tree_triangles": 10095
+ }
+}

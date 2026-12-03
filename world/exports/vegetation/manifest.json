@@ -1,0 +1,780 @@
+{
+ "what": "Forest and scrub masks for each real data year and side, Col de Balme. Method A: publishers' outlines and points only, nothing traced by us.",
+ "made_by": "world/source/terrain/vegetation_layers.py",
+ "grids": {
+  "core_10m": {
+   "cells": 800,
+   "cell_m": 10,
+   "top_left_utm32n": [
+    338911,
+    5100980
+   ],
+   "x_min_m_from_pass": -4000,
+   "y_max_m_from_pass": 2000
+  },
+  "near_1m": {
+   "cells": 2500,
+   "cell_m": 1,
+   "top_left_utm32n": [
+    341661,
+    5099980
+   ],
+   "x_min_m_from_pass": -1250,
+   "y_max_m_from_pass": 1000
+  }
+ },
+ "png": "8-bit greyscale, rows north to south, columns west to east, same grids as world/exports/terrain_heights. Masks: 255 mapped as present, 0 not. Coverage: 255 where that source has data. A 0 in a mask outside coverage means unknown, not bare.",
+ "sides": {
+  "fr": "side_fr_<grid>.png (cells with any OCS GE 2023 polygon)",
+  "ch": "side_ch_<grid>.png (all other cells in the box)"
+ },
+ "how_to_show": [
+  "Use a year's mask only inside its coverage mask. Outside coverage that side is missing that year: never borrow another year's shape to fill it. How 'missing' looks on screen is Caitlin's call.",
+  "Between real years, the engine grows or shrinks each plant that differs at a steady rate across the gap, labelled a placeholder transition (Caitlin, 2026-12-03). No new edge is drawn: every plant sits on one of the two maps. After a side's last map, the map is held and labelled a placeholder (Caitlin, 2026-12-02).",
+  "Arealstatistik squares are 100 m blocks. Softer edges are a look choice for the engine, not data: blur the mask, then multiply by the original mask, so the edge softens inward only and nothing appears where the data says none. Label it as a look choice.",
+  "Each layer has its own status (measured, reconstructed or missing). The scene shows it to the viewer.",
+  "The base photo was painted neutral only inside OpenStreetMap forest and scrub outlines (changes_*.u8 values 3 and 4). share_on_painted_neutral_ground_core says how much of each layer falls there. Where it is low (most scrub layers), today's shrubs may still show in the photo in years that map none."
+ ],
+ "scene_scale_flags": [
+  "French side 2020 to 2023 (same product): forest 1240.5 to 1240.5 ha, scrub 420.9 to 425.5 ha in the core box. Nothing to see.",
+  "French side 1863 vs 2023: forest 95th percentile height 1897 vs 1874 m, small next to the 1863 map's horizontal error (RMS 41 to 95 m, S273); on a steep slope that error alone can move an edge by tens of metres in height (our reasoning, not a sourced figure). Too small to show as a rise.",
+  "Swiss side, Arealstatistik (same product and points each survey): forest in the core box 1982 213.9 ha, 1995 262.4 ha, 2007 276.4 ha, 2016 326.3 ha; forest in the near box (2.5 km around the pass) 1982 0.0 ha, 1995 0.2 ha, 2007 0.3 ha, 2016 0.3 ha; scrub in the near box 1982 48.8 ha, 1995 53.9 ha, 2007 64.0 ha, 2016 84.5 ha. Forest change is out of sight from the col; scrub is the change on the bird's ground."
+ ],
+ "stats_warning": "Cross-product comparison. Each year uses a different product, class list, minimum area and method (polygons vs 100 m points). Differences between years can be method, not trees. Areas and heights are our computation on the publishers' data (Caitlin's OK, 2026-12-02), on the core_10m DEM. None of them is a treeline.",
+ "years": [
+  {
+   "year": 1863,
+   "sides": {
+    "ch": {
+     "status": "missing",
+     "reason": "No forest outline for the Swiss side in the 1860s. Dufour and Siegfried maps are symbols only (method A: no tracing).",
+     "files": null
+    },
+    "fr": {
+     "side": "fr",
+     "source": "IGN BD CARTO Etat-major, D074 (1:40 000 minutes, IGN digitisation)",
+     "sources": [
+      "S236",
+      "S273"
+     ],
+     "min_mapping_unit": "Not read (IGN's content spec could not be opened). Horizontal error RMS 41 to 95 m, mean 60 m, for georeferencing level 4 nationally (S273); often worse in mountains.",
+     "caveats": [
+      "1863 is the sheet year (MILLESIME in Z_2_FEUILLE, sheets 4EM160TNO and 4EM160TSO); IGN's definition of that field has not been read.",
+      "Status reconstructed: IGN's digitisation of a hand-drawn 1860s survey map.",
+      "Coverage is where BD CARTO Etat-major has any polygon on the French side."
+     ],
+     "files": {
+      "coverage_core_10m": "1863_fr_coverage_core_10m.png",
+      "forest_core_10m": "1863_fr_forest_core_10m.png",
+      "scrub_core_10m": null,
+      "coverage_near_1m": "1863_fr_coverage_near_1m.png",
+      "forest_near_1m": "1863_fr_forest_near_1m.png",
+      "scrub_near_1m": null
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 774.9,
+       "median_m": 1575,
+       "p95_m": 1897,
+       "p99_m": 1990,
+       "max_m": 2088,
+       "share_on_painted_neutral_ground_core": 0.79,
+       "area_ha_near_box": 0.0
+      },
+      "coverage_ha_core_box": 4317.0
+     },
+     "forest": {
+      "status": "reconstructed",
+      "class_mapping": {
+       "EM9.1": "forest (EM9 family confirmed as forest by S273, figure 4 caption)"
+      },
+      "filter": "THEME LIKE 'EM9.%'"
+     },
+     "scrub": {
+      "status": "missing",
+      "reason": "No scrub or heath class confirmed in BD CARTO Etat-major. The labels of the other EM codes in the box (EM1.1, EM1.2, EM4.1, EM7.1, EM8.1, EM10.3, EM14.1, EM15.1) are not confirmed: IGN's content spec could not be read."
+     },
+     "excluded_area_ha_core_box": {
+      "all other EM codes, labels unconfirmed": 3542.1
+     }
+    }
+   }
+  },
+  {
+   "year": 1982,
+   "sides": {
+    "ch": {
+     "side": "ch",
+     "source": "BFS Arealstatistik NOLC04, survey 1979/85",
+     "sources": [
+      "S274",
+      "S275"
+     ],
+     "min_mapping_unit": "Point sample on a 100 m grid: one class per point, read on aerial photos (S275). Each point is drawn as the 100 m square centred on it, so every edge is a 100 m step. Not an outline.",
+     "caveats": [
+      "Points, not polygons: a patch smaller than 100 m can be missed or can fill a whole square.",
+      "Each square is centred on its point. BFS's own hectare maps may put the point at a square corner instead (not checked); the difference is a 50 m shift.",
+      "Survey 1979/85; the aerial photo year for every point in the box is 1982 (field FJ85)."
+     ],
+     "files": {
+      "coverage_core_10m": "1982_ch_coverage_core_10m.png",
+      "forest_core_10m": "1982_ch_forest_core_10m.png",
+      "scrub_core_10m": "1982_ch_scrub_core_10m.png",
+      "coverage_near_1m": "1982_ch_coverage_near_1m.png",
+      "forest_near_1m": "1982_ch_forest_near_1m.png",
+      "scrub_near_1m": "1982_ch_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 213.9,
+       "median_m": 1759,
+       "p95_m": 2095,
+       "p99_m": 2199,
+       "max_m": 2283,
+       "share_on_painted_neutral_ground_core": 0.9,
+       "area_ha_near_box": 0.0
+      },
+      "scrub": {
+       "area_ha_core_box": 353.5,
+       "median_m": 1941,
+       "p95_m": 2190,
+       "p99_m": 2278,
+       "max_m": 2348,
+       "share_on_painted_neutral_ground_core": 0.48,
+       "area_ha_near_box": 48.8
+      },
+      "coverage_ha_core_box": 2050.1
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "41": "Closed forest",
+       "42": "Forest edges",
+       "43": "Forest strips",
+       "44": "Open forest",
+       "46": "Linear woods",
+       "47": "Clusters of trees"
+      },
+      "filter": "LC85_27 IN (41, 42, 43, 44, 46, 47)"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "31": "Shrubs (Gebuesch)",
+       "32": "Brush meadows (Verbuschte Flaechen)",
+       "45": "Brush forest (Gebueschwaldbestaende)"
+      },
+      "filter": "LC85_27 IN (31, 32, 45)"
+     },
+     "class_note": "NOLC04 labels read on 2026-12-02 from the publisher's api3 feature service (layer ch.bfs.arealstatistik-bodenbedeckung, one point per code, survey 2013/18). BFS puts 41 to 47 in its tree vegetation group (LC_6 = 40, 'Baumvegetation') and 31, 32 in its shrub group (LC_6 = 30, 'Gebuesch und verbuschte Flaechen'; group names from the legend as read by the researcher, S274). We put 45 Brush forest in scrub, to match how swissTLM3D Gebueschwald is handled in 2023; the forest ecologist should confirm.",
+     "excluded_area_ha_core_box": {
+      "21 Grass and herb vegetation (not woody)": 281.8
+     },
+     "photo_years_in_box": [
+      1982
+     ]
+    },
+    "fr": {
+     "status": "missing",
+     "reason": "No French forest map for this year in hand.",
+     "files": null
+    }
+   }
+  },
+  {
+   "year": 1995,
+   "sides": {
+    "ch": {
+     "side": "ch",
+     "source": "BFS Arealstatistik NOLC04, survey 1992/97",
+     "sources": [
+      "S274",
+      "S275"
+     ],
+     "min_mapping_unit": "Point sample on a 100 m grid: one class per point, read on aerial photos (S275). Each point is drawn as the 100 m square centred on it, so every edge is a 100 m step. Not an outline.",
+     "caveats": [
+      "Points, not polygons: a patch smaller than 100 m can be missed or can fill a whole square.",
+      "Each square is centred on its point. BFS's own hectare maps may put the point at a square corner instead (not checked); the difference is a 50 m shift.",
+      "Survey 1992/97; the aerial photo year for every point in the box is 1995 (field FJ97)."
+     ],
+     "files": {
+      "coverage_core_10m": "1995_ch_coverage_core_10m.png",
+      "forest_core_10m": "1995_ch_forest_core_10m.png",
+      "scrub_core_10m": "1995_ch_scrub_core_10m.png",
+      "coverage_near_1m": "1995_ch_coverage_near_1m.png",
+      "forest_near_1m": "1995_ch_forest_near_1m.png",
+      "scrub_near_1m": "1995_ch_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 262.4,
+       "median_m": 1749,
+       "p95_m": 2101,
+       "p99_m": 2199,
+       "max_m": 2283,
+       "share_on_painted_neutral_ground_core": 0.89,
+       "area_ha_near_box": 0.2
+      },
+      "scrub": {
+       "area_ha_core_box": 364.8,
+       "median_m": 1984,
+       "p95_m": 2234,
+       "p99_m": 2330,
+       "max_m": 2489,
+       "share_on_painted_neutral_ground_core": 0.42,
+       "area_ha_near_box": 53.9
+      },
+      "coverage_ha_core_box": 2050.1
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "41": "Closed forest",
+       "42": "Forest edges",
+       "43": "Forest strips",
+       "44": "Open forest",
+       "46": "Linear woods",
+       "47": "Clusters of trees"
+      },
+      "filter": "LC97_27 IN (41, 42, 43, 44, 46, 47)"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "31": "Shrubs (Gebuesch)",
+       "32": "Brush meadows (Verbuschte Flaechen)",
+       "45": "Brush forest (Gebueschwaldbestaende)"
+      },
+      "filter": "LC97_27 IN (31, 32, 45)"
+     },
+     "class_note": "NOLC04 labels read on 2026-12-02 from the publisher's api3 feature service (layer ch.bfs.arealstatistik-bodenbedeckung, one point per code, survey 2013/18). BFS puts 41 to 47 in its tree vegetation group (LC_6 = 40, 'Baumvegetation') and 31, 32 in its shrub group (LC_6 = 30, 'Gebuesch und verbuschte Flaechen'; group names from the legend as read by the researcher, S274). We put 45 Brush forest in scrub, to match how swissTLM3D Gebueschwald is handled in 2023; the forest ecologist should confirm.",
+     "excluded_area_ha_core_box": {
+      "21 Grass and herb vegetation (not woody)": 242.9
+     },
+     "photo_years_in_box": [
+      1995
+     ]
+    },
+    "fr": {
+     "side": "fr",
+     "source": "IGN BD Foret v1, D074, cycle 3, reference year (ANREF) 1995",
+     "sources": [
+      "S276",
+      "S277"
+     ],
+     "min_mapping_unit": "2.25 ha (S277); photos 1:17 000 to 1:25 000",
+     "caveats": [
+      "Areas not mapped as a formation are 'autre' (other cover), so the whole French side counts as covered.",
+      "Different product, rules and minimum area from BD Foret v2 and OCS GE."
+     ],
+     "files": {
+      "coverage_core_10m": "1995_fr_coverage_core_10m.png",
+      "forest_core_10m": "1995_fr_forest_core_10m.png",
+      "scrub_core_10m": null,
+      "coverage_near_1m": "1995_fr_coverage_near_1m.png",
+      "forest_near_1m": "1995_fr_forest_near_1m.png",
+      "scrub_near_1m": null
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 1468.1,
+       "median_m": 1547,
+       "p95_m": 1888,
+       "p99_m": 1971,
+       "max_m": 2130,
+       "share_on_painted_neutral_ground_core": 0.76,
+       "area_ha_near_box": 18.0
+      },
+      "coverage_ha_core_box": 4336.8
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "BF, CQI, DR, MR, QF, SR (TYPN 2, 4, 5, 6)": "high forest, coppice and mixes, wooded cover over 40% for DR and BF",
+       "WR (TYPN 30)": "accrue de coniferes: conifers colonising heath, fallow or uncultivated land, incomplete cover",
+       "XF, XR (TYPN 30)": "autre boisement marginal: other marginal woodland, generally along rivers"
+      },
+      "filter": "TYPN IN ('1','2','3','4','5','6','30')",
+      "class_note": "Codes and definitions from IGN's nomenclature table shipped with the file (BDForet_1-0_Nomenclature.dbf, DEP 74). TYPN 30 is IGN's 'foret ouverte' (open forest)."
+     },
+     "scrub": {
+      "status": "missing",
+      "reason": "Class 40 'lande' is defined by IGN only as 'terrain en lande' and sits in the same group (TYPN 40) as 60 'paturage montagnard ou subalpin'. Whether 40 means woody heath or also includes grass is not confirmed, so it is left out (area reported under excluded_area_ha)."
+     },
+     "excluded_area_ha_core_box": {
+      "40 lande (meaning unconfirmed)": 793.9,
+      "60 paturage montagnard ou subalpin (pasture)": 47.4
+     }
+    }
+   }
+  },
+  {
+   "year": 2007,
+   "sides": {
+    "ch": {
+     "side": "ch",
+     "source": "BFS Arealstatistik NOLC04, survey 2004/09",
+     "sources": [
+      "S274",
+      "S275"
+     ],
+     "min_mapping_unit": "Point sample on a 100 m grid: one class per point, read on aerial photos (S275). Each point is drawn as the 100 m square centred on it, so every edge is a 100 m step. Not an outline.",
+     "caveats": [
+      "Points, not polygons: a patch smaller than 100 m can be missed or can fill a whole square.",
+      "Each square is centred on its point. BFS's own hectare maps may put the point at a square corner instead (not checked); the difference is a 50 m shift.",
+      "Survey 2004/09; the aerial photo year for every point in the box is 2007 (field FJ09)."
+     ],
+     "files": {
+      "coverage_core_10m": "2007_ch_coverage_core_10m.png",
+      "forest_core_10m": "2007_ch_forest_core_10m.png",
+      "scrub_core_10m": "2007_ch_scrub_core_10m.png",
+      "coverage_near_1m": "2007_ch_coverage_near_1m.png",
+      "forest_near_1m": "2007_ch_forest_near_1m.png",
+      "scrub_near_1m": "2007_ch_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 276.4,
+       "median_m": 1760,
+       "p95_m": 2122,
+       "p99_m": 2231,
+       "max_m": 2351,
+       "share_on_painted_neutral_ground_core": 0.88,
+       "area_ha_near_box": 0.3
+      },
+      "scrub": {
+       "area_ha_core_box": 393.4,
+       "median_m": 1998,
+       "p95_m": 2270,
+       "p99_m": 2388,
+       "max_m": 2496,
+       "share_on_painted_neutral_ground_core": 0.38,
+       "area_ha_near_box": 64.0
+      },
+      "coverage_ha_core_box": 2050.1
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "41": "Closed forest",
+       "42": "Forest edges",
+       "43": "Forest strips",
+       "44": "Open forest",
+       "46": "Linear woods",
+       "47": "Clusters of trees"
+      },
+      "filter": "LC09_27 IN (41, 42, 43, 44, 46, 47)"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "31": "Shrubs (Gebuesch)",
+       "32": "Brush meadows (Verbuschte Flaechen)",
+       "45": "Brush forest (Gebueschwaldbestaende)"
+      },
+      "filter": "LC09_27 IN (31, 32, 45)"
+     },
+     "class_note": "NOLC04 labels read on 2026-12-02 from the publisher's api3 feature service (layer ch.bfs.arealstatistik-bodenbedeckung, one point per code, survey 2013/18). BFS puts 41 to 47 in its tree vegetation group (LC_6 = 40, 'Baumvegetation') and 31, 32 in its shrub group (LC_6 = 30, 'Gebuesch und verbuschte Flaechen'; group names from the legend as read by the researcher, S274). We put 45 Brush forest in scrub, to match how swissTLM3D Gebueschwald is handled in 2023; the forest ecologist should confirm.",
+     "excluded_area_ha_core_box": {
+      "21 Grass and herb vegetation (not woody)": 214.2
+     },
+     "photo_years_in_box": [
+      2007
+     ]
+    },
+    "fr": {
+     "status": "missing",
+     "reason": "No French map for this year; the nearest is BD Foret v2 (2008 photos).",
+     "files": null
+    }
+   }
+  },
+  {
+   "year": 2008,
+   "sides": {
+    "ch": {
+     "status": "missing",
+     "reason": "No Swiss map for this year; the nearest is Arealstatistik 2004/09 (2007 photos).",
+     "files": null
+    },
+    "fr": {
+     "side": "fr",
+     "source": "IGN BD Foret v2, D074, edition 2014-04-01, photos 2008",
+     "sources": [
+      "S250",
+      "S277",
+      "S278"
+     ],
+     "min_mapping_unit": "0.5 ha, minimum width 20 m, minimum tree height 5 m (S278)",
+     "caveats": [
+      "Photo year 2008: IGN's summary sheet for D074 shipped in the file (BDF_2_Synthese_74.pdf, 'Annee de reference (photographies aeriennes BD ORTHO): 2008') and the metadata lineage 'PVA_2008'. The decision log said 'about 2010'; the file says 2008.",
+      "Areas not mapped as a formation are other cover, so the whole French side counts as covered."
+     ],
+     "files": {
+      "coverage_core_10m": "2008_fr_coverage_core_10m.png",
+      "forest_core_10m": "2008_fr_forest_core_10m.png",
+      "scrub_core_10m": "2008_fr_scrub_core_10m.png",
+      "coverage_near_1m": "2008_fr_coverage_near_1m.png",
+      "forest_near_1m": "2008_fr_forest_near_1m.png",
+      "scrub_near_1m": "2008_fr_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 1067.7,
+       "median_m": 1524,
+       "p95_m": 1870,
+       "p99_m": 1994,
+       "max_m": 2515,
+       "share_on_painted_neutral_ground_core": 0.83,
+       "area_ha_near_box": 14.6
+      },
+      "scrub": {
+       "area_ha_core_box": 775.0,
+       "median_m": 1849,
+       "p95_m": 2145,
+       "p99_m": 2309,
+       "max_m": 2540,
+       "share_on_painted_neutral_ground_core": 0.38,
+       "area_ha_near_box": 110.9
+      },
+      "coverage_ha_core_box": 4336.8
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "FF*": "foret fermee (closed forest), all types",
+       "FO1, FO2, FO3": "foret ouverte (open forest)"
+      },
+      "filter": "CODE_TFV LIKE 'FF%' OR CODE_TFV LIKE 'FO%'"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "LA4": "Lande; IGN's D074 summary sheet names it 'Lande ligneuse' (woody heath)"
+      },
+      "filter": "CODE_TFV = 'LA4'"
+     },
+     "excluded_area_ha_core_box": {
+      "LA6 Formation herbacee (grass)": 764.2
+     }
+    }
+   }
+  },
+  {
+   "year": 2016,
+   "sides": {
+    "ch": {
+     "side": "ch",
+     "source": "BFS Arealstatistik NOLC04, survey 2013/18",
+     "sources": [
+      "S274",
+      "S275"
+     ],
+     "min_mapping_unit": "Point sample on a 100 m grid: one class per point, read on aerial photos (S275). Each point is drawn as the 100 m square centred on it, so every edge is a 100 m step. Not an outline.",
+     "caveats": [
+      "Points, not polygons: a patch smaller than 100 m can be missed or can fill a whole square.",
+      "Each square is centred on its point. BFS's own hectare maps may put the point at a square corner instead (not checked); the difference is a 50 m shift.",
+      "Survey 2013/18; the aerial photo year for every point in the box is 2016 (field FJ18)."
+     ],
+     "files": {
+      "coverage_core_10m": "2016_ch_coverage_core_10m.png",
+      "forest_core_10m": "2016_ch_forest_core_10m.png",
+      "scrub_core_10m": "2016_ch_scrub_core_10m.png",
+      "coverage_near_1m": "2016_ch_coverage_near_1m.png",
+      "forest_near_1m": "2016_ch_forest_near_1m.png",
+      "scrub_near_1m": "2016_ch_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 326.3,
+       "median_m": 1774,
+       "p95_m": 2166,
+       "p99_m": 2259,
+       "max_m": 2351,
+       "share_on_painted_neutral_ground_core": 0.85,
+       "area_ha_near_box": 0.3
+      },
+      "scrub": {
+       "area_ha_core_box": 424.1,
+       "median_m": 2038,
+       "p95_m": 2314,
+       "p99_m": 2418,
+       "max_m": 2506,
+       "share_on_painted_neutral_ground_core": 0.31,
+       "area_ha_near_box": 84.5
+      },
+      "coverage_ha_core_box": 2050.1
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "41": "Closed forest",
+       "42": "Forest edges",
+       "43": "Forest strips",
+       "44": "Open forest",
+       "46": "Linear woods",
+       "47": "Clusters of trees"
+      },
+      "filter": "LC18_27 IN (41, 42, 43, 44, 46, 47)"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "31": "Shrubs (Gebuesch)",
+       "32": "Brush meadows (Verbuschte Flaechen)",
+       "45": "Brush forest (Gebueschwaldbestaende)"
+      },
+      "filter": "LC18_27 IN (31, 32, 45)"
+     },
+     "class_note": "NOLC04 labels read on 2026-12-02 from the publisher's api3 feature service (layer ch.bfs.arealstatistik-bodenbedeckung, one point per code, survey 2013/18). BFS puts 41 to 47 in its tree vegetation group (LC_6 = 40, 'Baumvegetation') and 31, 32 in its shrub group (LC_6 = 30, 'Gebuesch und verbuschte Flaechen'; group names from the legend as read by the researcher, S274). We put 45 Brush forest in scrub, to match how swissTLM3D Gebueschwald is handled in 2023; the forest ecologist should confirm.",
+     "excluded_area_ha_core_box": {
+      "21 Grass and herb vegetation (not woody)": 183.1
+     },
+     "photo_years_in_box": [
+      2016
+     ]
+    },
+    "fr": {
+     "status": "missing",
+     "reason": "No French map for this year in hand.",
+     "files": null
+    }
+   }
+  },
+  {
+   "year": 2020,
+   "sides": {
+    "ch": {
+     "status": "missing",
+     "reason": "Arealstatistik 2020/25 is not yet published for this box (fields AS25 are empty).",
+     "files": null
+    },
+    "fr": {
+     "side": "fr",
+     "source": "IGN OCS GE 2.0, D074, edition 2020-01-01, image Ortho Express 2020",
+     "sources": [
+      "S279"
+     ],
+     "min_mapping_unit": "Not read from the OCS GE specification",
+     "caveats": [
+      "IGN built the woody objects from BD Foret (2008 photos) before photo-interpreting the 2020 image (metadata lineage), so 2008 and 2020 are not independent."
+     ],
+     "files": {
+      "coverage_core_10m": "2020_fr_coverage_core_10m.png",
+      "forest_core_10m": "2020_fr_forest_core_10m.png",
+      "scrub_core_10m": "2020_fr_scrub_core_10m.png",
+      "coverage_near_1m": "2020_fr_coverage_near_1m.png",
+      "forest_near_1m": "2020_fr_forest_near_1m.png",
+      "scrub_near_1m": "2020_fr_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 1240.5,
+       "median_m": 1533,
+       "p95_m": 1874,
+       "p99_m": 1974,
+       "max_m": 2183,
+       "share_on_painted_neutral_ground_core": 0.85,
+       "area_ha_near_box": 10.7
+      },
+      "scrub": {
+       "area_ha_core_box": 420.9,
+       "median_m": 1906,
+       "p95_m": 2529,
+       "p99_m": 2660,
+       "max_m": 2797,
+       "share_on_painted_neutral_ground_core": 0.21,
+       "area_ha_near_box": 36.1
+      },
+      "coverage_ha_core_box": 4336.8
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "CS2.1.1.1": "Peuplements de feuillus",
+       "CS2.1.1.2": "Peuplements de coniferes",
+       "CS2.1.1.3": "Peuplements mixtes"
+      },
+      "filter": "code_cs LIKE 'CS2.1.1%'"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "CS2.1.2": "Formations arbustives et sous-arbrisseaux (may include dwarf shrub heath; not checked)"
+      },
+      "filter": "code_cs = 'CS2.1.2'"
+     },
+     "excluded_area_ha_core_box": {
+      "CS2.1.3 Autres formations ligneuses (none in the box)": 0.0
+     }
+    }
+   }
+  },
+  {
+   "year": 2023,
+   "sides": {
+    "ch": {
+     "side": "ch",
+     "source": "swisstopo swissTLM3D 2026-02, TLM_BODENBEDECKUNG; every polygon in the box revised 2023",
+     "sources": [
+      "S182"
+     ],
+     "min_mapping_unit": "Not read from the swissTLM3D specification",
+     "caveats": [
+      "Revision year 2023 for every polygon; source data (HERKUNFT_J) 2010 to 2023.",
+      "Areas with no land-cover polygon (most meadows) count as covered and not woody."
+     ],
+     "files": {
+      "coverage_core_10m": "2023_ch_coverage_core_10m.png",
+      "forest_core_10m": "2023_ch_forest_core_10m.png",
+      "scrub_core_10m": "2023_ch_scrub_core_10m.png",
+      "coverage_near_1m": "2023_ch_coverage_near_1m.png",
+      "forest_near_1m": "2023_ch_forest_near_1m.png",
+      "scrub_near_1m": "2023_ch_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 289.2,
+       "median_m": 1733,
+       "p95_m": 2115,
+       "p99_m": 2223,
+       "max_m": 2391,
+       "share_on_painted_neutral_ground_core": 0.9,
+       "area_ha_near_box": 0.2
+      },
+      "scrub": {
+       "area_ha_core_box": 72.5,
+       "median_m": 1842,
+       "p95_m": 2060,
+       "p99_m": 2112,
+       "max_m": 2222,
+       "share_on_painted_neutral_ground_core": 0.7,
+       "area_ha_near_box": 8.0
+      },
+      "coverage_ha_core_box": 2063.2
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "Wald": "forest",
+       "Wald offen": "open forest"
+      },
+      "filter": "OBJEKTART IN ('Wald', 'Wald offen')"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "Gebueschwald": "shrub forest ('Bush forest' in swisstopo's English legend, S266)"
+      },
+      "filter": "OBJEKTART = 'Gebueschwald'"
+     },
+     "excluded_area_ha_core_box": {
+      "Gehoelzflaeche, woody area: trees or shrubs not stated, left out": 3.6
+     }
+    },
+    "fr": {
+     "side": "fr",
+     "source": "IGN OCS GE 2.0, D074, edition 2023-01-01, image Ortho Express 2023",
+     "sources": [
+      "S183"
+     ],
+     "min_mapping_unit": "Not read from the OCS GE specification",
+     "caveats": [
+      "IGN built the woody objects from BD Foret (edition 2014, 2008 photos) before photo-interpreting the 2023 image (metadata lineage).",
+      "Tree areas in the box are the same as 2020 to 0.1 ha. That reads as an edition updated from 2020, not proof that nothing grew."
+     ],
+     "files": {
+      "coverage_core_10m": "2023_fr_coverage_core_10m.png",
+      "forest_core_10m": "2023_fr_forest_core_10m.png",
+      "scrub_core_10m": "2023_fr_scrub_core_10m.png",
+      "coverage_near_1m": "2023_fr_coverage_near_1m.png",
+      "forest_near_1m": "2023_fr_forest_near_1m.png",
+      "scrub_near_1m": "2023_fr_scrub_near_1m.png"
+     },
+     "stats": {
+      "forest": {
+       "area_ha_core_box": 1240.5,
+       "median_m": 1533,
+       "p95_m": 1874,
+       "p99_m": 1974,
+       "max_m": 2183,
+       "share_on_painted_neutral_ground_core": 0.85,
+       "area_ha_near_box": 10.7
+      },
+      "scrub": {
+       "area_ha_core_box": 425.5,
+       "median_m": 1910,
+       "p95_m": 2527,
+       "p99_m": 2659,
+       "max_m": 2797,
+       "share_on_painted_neutral_ground_core": 0.21,
+       "area_ha_near_box": 36.1
+      },
+      "coverage_ha_core_box": 4336.8
+     },
+     "forest": {
+      "status": "measured",
+      "class_mapping": {
+       "CS2.1.1.1": "Peuplements de feuillus",
+       "CS2.1.1.2": "Peuplements de coniferes",
+       "CS2.1.1.3": "Peuplements mixtes"
+      },
+      "filter": "code_cs LIKE 'CS2.1.1%'"
+     },
+     "scrub": {
+      "status": "measured",
+      "class_mapping": {
+       "CS2.1.2": "Formations arbustives et sous-arbrisseaux (may include dwarf shrub heath; not checked)"
+      },
+      "filter": "code_cs = 'CS2.1.2'"
+     },
+     "excluded_area_ha_core_box": {
+      "CS2.1.3 Autres formations ligneuses (none in the box)": 0.0
+     }
+    }
+   }
+  }
+ ],
+ "timberline_potential": {
+  "what": "Natural upper timberline (FOEN/BAFU), Swiss side only: where climate would allow forest, with no people, no delay and no shrub forest. Not where trees stand.",
+  "made_by": "world/source/terrain/timberline_potential.py",
+  "sources": [
+   "S293",
+   "S260"
+  ],
+  "files": "timberline_<period>_<grid>.png (255 = below that period's natural limit); use side_ch_<grid>.png for the Swiss side; the raster has no value above the RCP8.5 limit or in France",
+  "periods": {
+   "1961-1990": {
+    "status": "reconstructed",
+    "note": "BAFU model for past climate"
+   },
+   "1981-2010": {
+    "status": "reconstructed",
+    "note": "BAFU model for past climate"
+   },
+   "2070-2099_rcp26": {
+    "status": "projected",
+    "pathway": "RCP2.6",
+    "model": "DMI_HIRHAM_ECEARTH_EUR11"
+   },
+   "2070-2099_rcp45": {
+    "status": "projected",
+    "pathway": "RCP4.5",
+    "model": "SMHI-RCA_MPIESM_EUR44"
+   },
+   "2070-2099_rcp85": {
+    "status": "projected",
+    "pathway": "RCP8.5",
+    "model": "CLMCOM-CCLM5_HADGEM_EUR44"
+   }
+  },
+  "class_reading": "Value to legend colour matched on the publisher's WMS (2026-12-02). Nested bands is our reading, supported by the heights; not stated by BAFU in what we read.",
+  "area_below_limit_core_box_ha": {
+   "1961-1990": 597.5,
+   "1981-2010": 801.0,
+   "2070-2099_rcp26": 1021.6,
+   "2070-2099_rcp45": 1209.7,
+   "2070-2099_rcp85": 1351.8
+  }
+ }
+}

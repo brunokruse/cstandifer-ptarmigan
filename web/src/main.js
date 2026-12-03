@@ -9,7 +9,13 @@ import { createBird } from './bird.js';
 import { createGroundDetail } from './ground-detail.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
-import { renderPanel, renderClock, showEvent, clearHistory } from './hud.js';
+import { renderPanel, renderClock, showEvent, clearHistory, renderVegetation, renderTimberline } from './hud.js';
+import { loadVegetationLayers } from './vegetation-layers.js';
+import { loadPlantModels } from './plant-models.js';
+import { createVegetation } from './vegetation.js';
+import { measureSkyLight } from './plant-lighting.js';
+import { createTimberline } from './timberline.js';
+import { createTreeHeights } from './tree-heights.js';
 
 const data = await loadData(config.dataUrl);
 const meta = data.meta;
@@ -84,6 +90,43 @@ scene.add(bird.mesh);
 const groundDetail = await createGroundDetail({ terrain, heightsUrl: config.heightsUrl });
 scene.add(groundDetail.group);
 terrain.setStonyMap(groundDetail.types.stonyTexture());
+
+// Forest and scrub from the real maps of each driving year (web/src/vegetation.js). Placed once; the year only
+// changes how big each plant is drawn.
+const vegSettings = config.vegetation;
+const vegStarted = performance.now();
+loading.textContent = 'Placing forest and scrub from the maps...';
+loading.hidden = false;
+const vegLayers = await loadVegetationLayers({ data, manifestUrl: vegSettings.manifestUrl, drivingYears: vegSettings.drivingYears });
+const plantModels = await loadPlantModels({
+  baseUrl: vegSettings.modelsUrl,
+  species: [...Object.keys(vegSettings.trees.species), ...Object.keys(vegSettings.shrubs.species)],
+  cardsFile: vegSettings.cardsFile,
+  withLod1: Object.keys(vegSettings.trees.species),
+  flatCards: vegSettings.shrubs.flatCards,
+});
+const vegetation = await createVegetation({
+  layers: vegLayers,
+  models: plantModels,
+  heightAt: terrain.heightAt,
+  settings: vegSettings,
+  skyLight: measureSkyLight(renderer, scene.environment),
+  treeHeightFor: createTreeHeights(data.tree_heights_m),
+});
+scene.add(vegetation.group);
+
+// The projected natural forest limit, after today on the chosen future (web/src/timberline.js). Moves no tree.
+const timberline = await createTimberline({
+  projections: data.timberline_projections,
+  manifestUrl: vegSettings.manifestUrl,
+  heightAt: terrain.heightAt,
+  look: config.timberline,
+});
+scene.add(timberline.group);
+const timberlineLabel = document.getElementById('timberline-label');
+const labelPoint = new THREE.Vector3();
+loading.hidden = true;
+console.info(`Vegetation ready in ${Math.round(performance.now() - vegStarted)} ms`, vegetation.counts());
 
 // Ground-type check view: add ?ground to the address (web/src/ground-view.js). For checking the land-cover maps.
 const groundParam = new URLSearchParams(location.search).get('ground');
@@ -228,10 +271,11 @@ function updateWorld(values) {
   const key = Object.values(values).map((v) => (typeof v.value === 'number' ? Math.round(v.value) : v.value)).join('|');
   if (key === lastPainted) return;
   lastPainted = key;
-  // Drawn by year for now: the treeline (forest below it) and the habitat band. Snow, glaciers, scrub and trails
-  // come back as their own year layers later.
+  // Drawn by year here: the habitat band. Forest and scrub are drawn as plants from the real maps (vegetation.js).
+  // The old dark green treeline tint is retired: it drew forest below a placeholder height, which disagreed with the
+  // maps (for example on the Swiss side in 1863, where there is no map and the scene is bare). terrain.setTreeline
+  // is kept, unused, in case Caitlin wants the tint back. Snow, glaciers and trails come back as year layers later.
   terrain.setBand(values.bandLow.value, values.bandHigh.value);
-  terrain.setTreeline(values.treeline.value);
 }
 
 window.addEventListener('resize', () => {
@@ -239,6 +283,9 @@ window.addEventListener('resize', () => {
   view.camera.aspect = window.innerWidth / window.innerHeight;
   view.camera.updateProjectionMatrix();
 });
+
+// Test handle: add ?debug to the address to reach the scene objects from the browser console. Not used otherwise.
+if (new URLSearchParams(location.search).has('debug')) window.ptarmigan = { scene, renderer, vegetation, timberline, clock, view, bird, terrain };
 
 // Main loop.
 const timer = new THREE.Clock();
@@ -259,7 +306,8 @@ function frame() {
     const now = performance.now();
     if (now - fpsStart > 1000) {
       const c = groundDetail.counts();
-      fpsBox.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsStart))} fps | tufts ${c.tufts} flowers ${c.flowers} stones ${c.stones} tiles ${c.tiles}`;
+      const v = Object.entries(vegetation.counts()).map(([name, n]) => `${name} ${n.all}/${Object.values(n.close).join('+')}`).join(' ');
+      fpsBox.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsStart))} fps | tufts ${c.tufts} flowers ${c.flowers} stones ${c.stones} tiles ${c.tiles} | plants all/close (full+lod1): ${v}`;
       fpsFrames = 0;
       fpsStart = now;
     }
@@ -290,6 +338,21 @@ function frame() {
   const { year, future, playing } = clock.state;
   const values = valuesFor(year, future);
   updateWorld(values);
+  vegetation.update(year, view.camera);
+  renderVegetation(vegLayers, year, vegSettings.holdAfterLast);
+  const limit = timberline.update(year, future, meta.today_year, bird.mesh.position);
+  renderTimberline(limit);
+  // The line's text tag, on the part of the line nearest the bird, when that part is in front of the camera.
+  if (limit) {
+    labelPoint.copy(limit.labelAt).project(view.camera);
+    const inView = labelPoint.z < 1 && Math.abs(labelPoint.x) < 0.95 && Math.abs(labelPoint.y) < 0.95;
+    timberlineLabel.textContent = `Projected natural forest limit, ${limit.entry.pathway}`;
+    timberlineLabel.style.opacity = inView ? Math.min(1, limit.amount * 2) : 0;
+    timberlineLabel.style.left = `${(labelPoint.x * 0.5 + 0.5) * window.innerWidth}px`;
+    timberlineLabel.style.top = `${(-labelPoint.y * 0.5 + 0.5) * window.innerHeight}px`;
+  } else {
+    timberlineLabel.style.opacity = 0;
+  }
 
   // History markers: show the latest event the clock just passed.
   const passed = eventsFor(data, future).filter((e) => e.year > lastYear && e.year <= year);

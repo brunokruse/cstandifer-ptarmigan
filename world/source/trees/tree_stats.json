@@ -1,0 +1,28 @@
+{
+ "larch": {
+  "triangles": 10095,
+  "height_m": 12.0,
+  "lowest_m": -0.17,
+  "width_x_m": 7.27,
+  "depth_y_m": 7.39,
+  "scale_from_source": 0.694,
+  "glb_KB": 645,
+  "card_KB": [
+   272,
+   280
+  ]
+ },
+ "conifer": {
+  "triangles": 11304,
+  "height_m": 12.0,
+  "lowest_m": -0.09,
+  "width_x_m": 7.13,
+  "depth_y_m": 6.43,
+  "scale_from_source": 7.337,
+  "glb_KB": 1116,
+  "card_KB": [
+   213,
+   206
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "green_alder_1": {
+  "triangles": 4900,
+  "cards": 1598,
+  "height_m": 2.2,
+  "width_x_m": 5.24,
+  "depth_y_m": 3.4,
+  "scale_applied": 0.979
+ },
+ "green_alder_2": {
+  "triangles": 4900,
+  "cards": 1571,
+  "height_m": 1.5,
+  "width_x_m": 3.79,
+  "depth_y_m": 2.75,
+  "scale_applied": 0.976
+ },
+ "green_alder_3": {
+  "triangles": 4900,
+  "cards": 1667,
+  "height_m": 3.0,
+  "width_x_m": 6.4,
+  "depth_y_m": 4.01,
+  "scale_applied": 0.997
+ },
+ "rhododendron_1": {
+  "triangles": 1348,
+  "cards": 467,
+  "height_m": 0.6,
+  "width_x_m": 1.32,
+  "depth_y_m": 1.26,
+  "scale_applied": 0.99
+ },
+ "rhododendron_2": {
+  "triangles": 940,
+  "cards": 299,
+  "height_m": 0.4,
+  "width_x_m": 1.04,
+  "depth_y_m": 1.07,
+  "scale_applied": 0.989
+ },
+ "rhododendron_3": {
+  "triangles": 2640,
+  "cards": 1140,
+  "height_m": 0.8,
+  "width_x_m": 1.9,
+  "depth_y_m": 1.87,
+  "scale_applied": 1.012
+ },
+ "juniper_1": {
+  "triangles": 1056,
+  "cards": 384,
+  "height_m": 0.3,
+  "width_x_m": 2.04,
+  "depth_y_m": 1.38,
+  "scale_applied": 0.934
+ },
+ "juniper_2": {
+  "triangles": 600,
+  "cards": 140,
+  "height_m": 0.2,
+  "width_x_m": 1.38,
+  "depth_y_m": 0.95,
+  "scale_applied": 0.904
+ },
+ "juniper_3": {
+  "triangles": 2288,
+  "cards": 984,
+  "height_m": 0.4,
+  "width_x_m": 3.07,
+  "depth_y_m": 2.17,
+  "scale_applied": 0.95
+ },
+ "green_alder.glb KB": 1205,
+ "rhododendron.glb KB": 459,
+ "juniper.glb KB": 497
+}

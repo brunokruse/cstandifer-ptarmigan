@@ -62,3 +62,36 @@
 ## Human-impact fields (added 2026-11-23)
 - `trail_condition` per year: `single`, `widened`, `braided` or `restored`. A state, not a number: it steps, never blends. `placeholder` until measured; `restored` is `scenario`.
 - `events`: top-level list of `{ "year", "label", "sources", "status", "path" }`. `path` is `both`, `action` or `usual`. See `methods.md`.
+
+## Vegetation layers (added 2026-12-02)
+Forest and scrub are maps, not numbers, so the masks live in `world/exports/vegetation/` and `data.json` only lists which real data years exist and their status. `data/scripts/add_vegetation_layers.py` copies this list from `world/exports/vegetation/manifest.json`; never edit it by hand.
+
+```json
+"vegetation_layers": [
+  {
+    "year": 1995,
+    "side": "fr",
+    "forest": { "status": "measured", "sources": ["S276", "S277"] },
+    "scrub":  { "status": "missing",  "sources": [] },
+    "note": ""
+  }
+]
+```
+
+- One entry per real data year and side (`fr` or `ch`). A side with no data that year is listed with both layers `missing`.
+- Files, class mapping, minimum mapping unit, caveats and stats: in the manifest under the same `year` and side.
+- Only real data years appear. Nothing is interpolated between them.
+
+## Projected natural forest limit (added 2026-12-02)
+`timberline_projections`: one entry per future in `meta.futures` (`action`, `usual`), for the FOEN natural upper timberline model on the Swiss side. Each has `mask` (the period key in `world/exports/vegetation/manifest.json`, timberline_potential), `period`, `first_year`, `last_year`, `side`, `pathway`, `model`, `status` (projected), `sources` (S293, S260) and `note`. Pathway and model are copied from the manifest. It says where climate would allow forest, with no people and no shrub forest (S260; "no delay" is our reading): not where trees stand. The mask counts a period's raster class and every earlier one as forest possible, which reads the classes as nested bands: our reading, not stated by BAFU in what we read (`data/methods.md`). The engine draws it as a labelled line after today (`web/src/timberline.js`); it never moves trees. `validate_data.py` does not check this block yet.
+
+## Tree heights by ground height (added 2026-12-03)
+`tree_heights_m`: how tall today's Swiss forest stands, by the height of the ground. Status `measured`, source S294 (FOEN/BAFU NFI vegetation height model, lidar 2021). Fields: `what`, `status`, `sources`, `side` (ch), `year`, `note`, `computed_by`, and `bands`, in order from low to high ground:
+
+| Field | Meaning |
+|---|---|
+| `ground_from_m`, `ground_to_m` | Ground height range in metres. `null` on the first band's lower edge and the last band's upper edge (open) |
+| `p25`, `median`, `p75` | Canopy height in metres: middle half and median of the 10 m cells |
+| `cells_10m` | How many 10 m cells the band holds |
+
+Each cell value is the tallest lidar return in that cell, so it stands for the tallest tree there. Swiss side only: the French side borrows these (the note says so, and so does the scene's About drawer). The engine reads it in `web/src/tree-heights.js`. `validate_data.py` checks the status, sources, band order and p25 <= median <= p75.

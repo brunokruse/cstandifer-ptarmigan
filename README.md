@@ -249,6 +249,14 @@ Code library: Three.js 0.160.0 (MIT license). Treeline, snow and habitat values 
 
 Terrain data: IGN (Licence Ouverte 2.0); ©swisstopo; produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA, all rights reserved (the full notice and liability sentence are shown in the scene's About drawer); © OpenStreetMap contributors (ODbL). Details: `world/source/terrain/credits.json`.
 
+Forest, scrub and forest limit data: IGN, BD CARTO État-major (S236) and BD Forêt v1 and v2 (S276, S250; Licence Ouverte 2.0, S277), and OCS GE (S183, S279; licence still to confirm in the log); ©swisstopo, swissTLM3D (S182); Swiss Federal Statistical Office (BFS), Arealstatistik (S274, S275; licence still to confirm in the log); Swiss Federal Office for the Environment (FOEN/BAFU), upper timberline model (S293) and NFI vegetation height model, lidar (S294), both opendata.swiss open use with source credit.
+
+Tree models (CC BY 4.0, credit required; modified for the scene: slimmed, rescaled, some foliage pictures replaced or left out, and rendered to flat far cards; see `world/source/trees/SKETCHFAB_CREDITS.md`):
+- This work is based on "Larch tree" (https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca) by Georgeous (intice184) (https://sketchfab.com/intice184) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). S288.
+- This work is based on "Realistic HD Norway spruce (1/43)" (https://sketchfab.com/3d-models/realistic-hd-norway-spruce-143-74b108c677bc4f3ea1dbe071a4ec40de) by PlantCatalog (https://sketchfab.com/PlantCatalog) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). S289.
+
+Shrub textures: ambientCG Leaf Set 024, Leaf Set 022 and Bark 005 (CC0 1.0; S290 to S292).
+
 ### Privacy check (initial)
 - Runs locally and collects nothing: no personal data, no accounts, no tracking.
 - No real people appear; humans are shown only through traces.

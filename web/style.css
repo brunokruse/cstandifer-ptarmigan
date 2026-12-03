@@ -23,6 +23,13 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
   font-size: 12px; font-weight: 700; opacity: 0; transition: opacity 0.3s;
 }
 
+/* On the projected natural forest limit line: a text tag, so the line never relies on its colour alone */
+#timberline-label {
+  position: fixed; transform: translate(-50%, 60%); pointer-events: none; white-space: nowrap;
+  padding: 2px 8px; border-radius: 4px; background: rgba(29,35,41,0.82); color: #fff;
+  font-size: 12px; font-weight: 600; opacity: 0;
+}
+
 /* Top left: year, elevation, chosen future */
 #corner {
   position: fixed; top: 14px; left: 16px; display: flex; flex-direction: column;
@@ -34,11 +41,12 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
 
 /* Top right: what the colours on the ground mean */
 #map-key {
-  position: fixed; top: 14px; right: 16px; max-width: 320px; display: flex; flex-direction: column; gap: 4px;
+  position: fixed; top: 14px; right: 16px; max-width: 360px; display: flex; flex-direction: column; gap: 4px;
   font-size: 12px; pointer-events: none;
 }
 #map-key p { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.88); }
 #map-key .swatch { margin-top: 2px; }
+#map-key p[hidden] { display: none; }
 
 /* Bottom centre: a short history line as the clock passes a dated event */
 #event {

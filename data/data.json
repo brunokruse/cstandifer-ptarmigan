@@ -1,7 +1,7 @@
 {
   "meta": {
     "site": "Col de Balme",
-    "updated": "2026-11-23",
+    "updated": "2026-12-02",
     "today_year": 2026,
     "first_year": 1850,
     "last_year": 2100,
@@ -419,5 +419,342 @@
       "status": "projected",
       "path": "both"
     }
-  ]
+  ],
+  "vegetation_layers": [
+    {
+      "year": 1863,
+      "side": "ch",
+      "forest": {
+        "status": "missing",
+        "sources": []
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "No forest outline for the Swiss side in the 1860s. Dufour and Siegfried maps are symbols only (method A: no tracing)."
+    },
+    {
+      "year": 1863,
+      "side": "fr",
+      "forest": {
+        "status": "reconstructed",
+        "sources": [
+          "S236",
+          "S273"
+        ]
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "IGN BD CARTO Etat-major, D074 (1:40 000 minutes, IGN digitisation). Scrub missing: No scrub or heath class confirmed in BD CARTO Etat-major. The labels of the other EM codes in the box (EM1.1, EM1.2, EM4.1, EM7.1, EM8.1, EM10.3, EM14.1, EM15.1) are not confirmed: IGN's content spec could not be read."
+    },
+    {
+      "year": 1982,
+      "side": "ch",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "note": "BFS Arealstatistik NOLC04, survey 1979/85"
+    },
+    {
+      "year": 1982,
+      "side": "fr",
+      "forest": {
+        "status": "missing",
+        "sources": []
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "No French forest map for this year in hand."
+    },
+    {
+      "year": 1995,
+      "side": "ch",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "note": "BFS Arealstatistik NOLC04, survey 1992/97"
+    },
+    {
+      "year": 1995,
+      "side": "fr",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S276",
+          "S277"
+        ]
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "IGN BD Foret v1, D074, cycle 3, reference year (ANREF) 1995. Scrub missing: Class 40 'lande' is defined by IGN only as 'terrain en lande' and sits in the same group (TYPN 40) as 60 'paturage montagnard ou subalpin'. Whether 40 means woody heath or also includes grass is not confirmed, so it is left out (area reported under excluded_area_ha)."
+    },
+    {
+      "year": 2007,
+      "side": "ch",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "note": "BFS Arealstatistik NOLC04, survey 2004/09"
+    },
+    {
+      "year": 2007,
+      "side": "fr",
+      "forest": {
+        "status": "missing",
+        "sources": []
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "No French map for this year; the nearest is BD Foret v2 (2008 photos)."
+    },
+    {
+      "year": 2008,
+      "side": "ch",
+      "forest": {
+        "status": "missing",
+        "sources": []
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "No Swiss map for this year; the nearest is Arealstatistik 2004/09 (2007 photos)."
+    },
+    {
+      "year": 2008,
+      "side": "fr",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S250",
+          "S277",
+          "S278"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S250",
+          "S277",
+          "S278"
+        ]
+      },
+      "note": "IGN BD Foret v2, D074, edition 2014-04-01, photos 2008"
+    },
+    {
+      "year": 2016,
+      "side": "ch",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S274",
+          "S275"
+        ]
+      },
+      "note": "BFS Arealstatistik NOLC04, survey 2013/18"
+    },
+    {
+      "year": 2016,
+      "side": "fr",
+      "forest": {
+        "status": "missing",
+        "sources": []
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "No French map for this year in hand."
+    },
+    {
+      "year": 2020,
+      "side": "ch",
+      "forest": {
+        "status": "missing",
+        "sources": []
+      },
+      "scrub": {
+        "status": "missing",
+        "sources": []
+      },
+      "note": "Arealstatistik 2020/25 is not yet published for this box (fields AS25 are empty)."
+    },
+    {
+      "year": 2020,
+      "side": "fr",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S279"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S279"
+        ]
+      },
+      "note": "IGN OCS GE 2.0, D074, edition 2020-01-01, image Ortho Express 2020"
+    },
+    {
+      "year": 2023,
+      "side": "ch",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S182"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S182"
+        ]
+      },
+      "note": "swisstopo swissTLM3D 2026-02, TLM_BODENBEDECKUNG; every polygon in the box revised 2023"
+    },
+    {
+      "year": 2023,
+      "side": "fr",
+      "forest": {
+        "status": "measured",
+        "sources": [
+          "S183"
+        ]
+      },
+      "scrub": {
+        "status": "measured",
+        "sources": [
+          "S183"
+        ]
+      },
+      "note": "IGN OCS GE 2.0, D074, edition 2023-01-01, image Ortho Express 2023"
+    }
+  ],
+  "timberline_projections": {
+    "action": {
+      "mask": "2070-2099_rcp26",
+      "period": "2070-2099",
+      "first_year": 2070,
+      "last_year": 2099,
+      "side": "ch",
+      "pathway": "RCP2.6",
+      "model": "DMI_HIRHAM_ECEARTH_EUR11",
+      "status": "projected",
+      "sources": [
+        "S293",
+        "S260"
+      ],
+      "note": "FOEN natural upper timberline: where climate would allow forest, with no people and no shrub forest (no delay: our reading). Not where trees stand. Swiss side only. Mask in world/exports/vegetation/ (manifest timberline_potential); it counts this period's raster class and every earlier one, reading the classes as nested bands: our reading, not stated by BAFU in what we read (data/methods.md)."
+    },
+    "usual": {
+      "mask": "2070-2099_rcp85",
+      "period": "2070-2099",
+      "first_year": 2070,
+      "last_year": 2099,
+      "side": "ch",
+      "pathway": "RCP8.5",
+      "model": "CLMCOM-CCLM5_HADGEM_EUR44",
+      "status": "projected",
+      "sources": [
+        "S293",
+        "S260"
+      ],
+      "note": "FOEN natural upper timberline: where climate would allow forest, with no people and no shrub forest (no delay: our reading). Not where trees stand. Swiss side only. Mask in world/exports/vegetation/ (manifest timberline_potential); it counts this period's raster class and every earlier one, reading the classes as nested bands: our reading, not stated by BAFU in what we read (data/methods.md)."
+    }
+  },
+  "tree_heights_m": {
+    "what": "Canopy height inside today's Swiss forest, by the height of the ground. Each value is the tallest lidar return in a 10 m cell, so it stands for the tallest tree in that cell. p25 to p75 is the middle half of the cells.",
+    "status": "measured",
+    "sources": [
+      "S294"
+    ],
+    "side": "ch",
+    "year": 2021,
+    "note": "Swiss side; French side borrows these. Not measured on the French side. Steep slopes and forest edges can push a cell's tallest return up. Leaf-off lidar: larch crowns may read lower than in summer (not checked).",
+    "computed_by": "world/source/terrain/tree_heights_vhm.py, results in research/findings/2026-12-03-tree-heights.json",
+    "bands": [
+      {
+        "ground_from_m": null,
+        "ground_to_m": 1700,
+        "p25": 17.0,
+        "median": 26.4,
+        "p75": 32.8,
+        "cells_10m": 10572
+      },
+      {
+        "ground_from_m": 1700,
+        "ground_to_m": 1900,
+        "p25": 17.4,
+        "median": 22.6,
+        "p75": 27.9,
+        "cells_10m": 7700
+      },
+      {
+        "ground_from_m": 1900,
+        "ground_to_m": 2100,
+        "p25": 13.3,
+        "median": 16.5,
+        "p75": 20.2,
+        "cells_10m": 4596
+      },
+      {
+        "ground_from_m": 2100,
+        "ground_to_m": null,
+        "p25": 9.0,
+        "median": 11.5,
+        "p75": 14.0,
+        "cells_10m": 1688
+      }
+    ]
+  }
 }

@@ -1,0 +1,60 @@
+{
+ "what": "Canopy height inside today's Swiss forest (swissTLM3D 2023 outline), core box NE quarter around Col de Balme. Each value is the tallest lidar return in a 10 m cell, so it stands for the tallest tree in that cell.",
+ "source": "S294: FOEN/BAFU NFI vegetation height model, lidar, 2021 tile (0.5 m), read 2026-12-03",
+ "computed_by": "world/source/terrain/tree_heights_vhm.py (our computation on the publisher's raster)",
+ "caveats": [
+  "Swiss side only; French side not measured here",
+  "Steep slopes and forest edges can push a cell's maximum up",
+  "Leaf-off lidar: larch crowns may read lower than in summer (guess, not checked)"
+ ],
+ "heights_m": {
+  "all Swiss forest in box": {
+   "cells_10m": 24556,
+   "share_with_veg_2m_plus": 0.99,
+   "p25": 14.4,
+   "median": 21.2,
+   "p75": 28.7,
+   "p90": 34.3
+  },
+  "forest 0-1700 m": {
+   "cells_10m": 10572,
+   "share_with_veg_2m_plus": 0.99,
+   "p25": 17.0,
+   "median": 26.4,
+   "p75": 32.8,
+   "p90": 37.3
+  },
+  "forest 1700-1900 m": {
+   "cells_10m": 7700,
+   "share_with_veg_2m_plus": 1.0,
+   "p25": 17.4,
+   "median": 22.6,
+   "p75": 27.9,
+   "p90": 32.2
+  },
+  "forest 1900-2100 m": {
+   "cells_10m": 4596,
+   "share_with_veg_2m_plus": 1.0,
+   "p25": 13.3,
+   "median": 16.5,
+   "p75": 20.2,
+   "p90": 23.5
+  },
+  "forest 2100-9999 m": {
+   "cells_10m": 1688,
+   "share_with_veg_2m_plus": 0.99,
+   "p25": 9.0,
+   "median": 11.5,
+   "p75": 14.0,
+   "p90": 16.4
+  },
+  "forest within 1.5 km of the col": {
+   "cells_10m": 42,
+   "share_with_veg_2m_plus": 1.0,
+   "p25": 6.4,
+   "median": 7.6,
+   "p75": 11.8,
+   "p90": 14.9
+  }
+ }
+}
