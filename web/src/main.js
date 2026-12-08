@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { config } from './config.js';
 import { loadData, valueAt, stateAt, eventsFor } from './data.js';
 import { loadTerrain } from './terrain.js';
+import { tileTerrain } from './terrain-tiles.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { createBird } from './bird.js';
 import { createGroundDetail } from './ground-detail.js';
@@ -68,6 +69,9 @@ try {
 }
 scene.add(terrain.group);
 terrain.group.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = SKY_LIGHT_STRENGTH; });
+// Cut the terrain into tiles so the parts outside the view are skipped (web/src/terrain-tiles.js). Same look.
+// ?notiles draws the original whole meshes, for comparing.
+if (!new URLSearchParams(location.search).has('notiles')) tileTerrain(terrain.group);
 loading.hidden = true;
 
 // Full credits come from the terrain files themselves, so the screen and the data never disagree.
