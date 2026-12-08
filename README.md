@@ -161,7 +161,7 @@ Every number comes from a logged source (145 so far in `research/sources-log.md`
 | Ptarmigan | CREA projection, Swiss elevation studies, Imperio et al. 2013 | about 1984 to 2090 |
 | Futures | Dumont et al. 2025, Verfaillie et al. 2018 (emissions pathways named) | to 2100 |
 | Land use and trails | Trail restoration reports, TMB history, refuge history, reservation news, IGN aerial photos 1952 to 2023 | 1740s to 2026 |
-| Terrain and aerial photos | IGN RGE ALTI, LiDAR HD and BD ORTHO; swisstopo swissALTI3D and SWISSIMAGE; Copernicus GLO-30; OpenStreetMap outlines | photos flown 2017 to 2025 |
+| Terrain and aerial photos | IGN RGE ALTI, LiDAR HD and BD ORTHO; swisstopo swissALTI3D and SWISSIMAGE; Copernicus GLO-30; OpenStreetMap outlines; white patches edited by `snow_patches.py` (look choice) | photos flown 2017 to 2025 |
 
 Known gaps: no published treeline or habitat reconstruction for Mont Blanc before the 1950s. The CREA ptarmigan projection names no emissions pathway, so the bird's strong-action future is `missing` for now. Treeline rise is partly people leaving the pastures, not climate alone.
 
@@ -199,7 +199,7 @@ Full record: [`docs/spike.md`](docs/spike.md)
 - Repo: https://github.com/cstandifer/ptarmigan. This version is tagged `hello-world-week11` (prototype on the real Col de Balme terrain, 2026-11-30): https://github.com/cstandifer/ptarmigan/tree/hello-world-week11
 - Earlier: `hello-world-week10` (proposal and spike, 2026-11-23): https://github.com/cstandifer/ptarmigan/tree/hello-world-week10
 - Plain files, no build step: `web/index.html` plus `web/src/*.js` (one job per file). Three.js 0.160.0, pinned from jsDelivr through an import map.
-- Terrain: `world/exports/terrain.glb` (about 34 MB) and `world/exports/terrain_heights/` (height grids the bird walks on), made by the scripts in `world/source/terrain/`.
+- Terrain: `world/exports/terrain.glb` (about 34 MB) and `world/exports/terrain_heights/` (height grids the bird walks on), made by the scripts in `world/source/terrain/`. The white in the aerial photo was edited for the summer look: near the pass, snow patches at or above 2,300 m stay snow, also up close; lower white patches and pale blotches on meadow are painted with the ground around them, and pale ground on gentle slopes is darkened so it doesn't read as snow. Mountain faces are unchanged. This is a look choice, not data (`world/source/terrain/snow_patches.py`; `docs/decisions.md`, 2026-12-05).
 - Data: `data/data.json` is still in spike mode. Every value is `placeholder` with round numbers and the note "spike stand-in". `habitat_share` is left `missing` on purpose. The shape for the two futures is in `data/methods.md`.
 
 ### How to run it
