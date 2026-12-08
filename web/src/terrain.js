@@ -27,6 +27,19 @@ const LAYER_STRIKE_DEG = 30;
 const LAYER_DIP_DEG = 80;
 const LAYER_DIP_DIR_DEG = 120;
 const TREELINE_LEVELS = ['terrain_near', 'terrain_core'];
+// Snow patches in the aerial photo (thread "Fix snow patches that turn to rock up close", 2026-12-05). The photo
+// was flown partly in late June, so it shows more snow than the game's summer.
+//   - Near the pass, patches at or above 2,300 m stay snow, also up close (Caitlin: "just above the col unless it
+//     looks weird"); lower ones are painted with the colour of the ground around them.
+//   - Over the wider core area, patches below 2,700 m are painted out the same way (Caitlin: "removing the white");
+//     the high peaks keep their snow.
+//   - Pale grey GROUND (gentle slopes, below about 2,700 m) is darkened, because the game's sunlight made it read as
+//     snow from afar (Caitlin: "removing the white"). Mountain faces are left as photographed. Brightness above
+//     GROUND_KNEE (sRGB, 0 to 1) rises only GROUND_SLOPE as fast, with a little warmth added; fully on colours less
+//     colourful than GROUND_GREY[0], not at all above GROUND_GREY[1]. Look choices.
+// The masks and fill colours come from world/source/terrain/snow_patches.py (world/exports/terrain_heights/snow_*).
+const GROUND_KNEE = 0.36, GROUND_SLOPE = 0.3, GROUND_GREY = [0.10, 0.22];
+const SNOW_MASK_VERSION = '2026-12-07a';
 const TREELINE_EDGE_FADE_M = 600; // fade width at the core edge, metres (a look choice)
 // Ragged edge, a look choice: the drawn treeline wanders by up to about 25 m (18 + 7) across the slope,
 // in two gentle waves, and blends from 12 m below the value to 6 m above it.
@@ -191,13 +204,45 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
     shader.uniforms.layerStrike = stony.layerStrike;
     shader.uniforms.layerNormal = stony.layerNormal;
     shader.uniforms.limeOn = stony.limeOn;
+    shader.uniforms.snowMap = stony.snowMap;
+    shader.uniforms.snowFill = stony.snowFill;
+    shader.uniforms.snowOn = stony.snowOn;
+    shader.uniforms.coreSnowMap = stony.coreSnowMap;
+    shader.uniforms.coreSnowFill = stony.coreSnowFill;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vHeight;\nvarying vec2 vGround;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 worldPos = modelMatrix * vec4(transformed, 1.0);\nvHeight = worldPos.y;\nvGround = worldPos.xz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + (drawTreeline ? NOISE_GLSL : '') + '\nvarying float vHeight;\nuniform float bandLow;\nuniform float bandHigh;\nuniform vec3 bandColor;\nuniform float bandOpacity;\nvarying vec2 vGround;\nuniform float treeline;\nuniform vec3 forestColor;\nuniform vec4 coreBox;' + (drawTreeline ? '\nuniform sampler2D stonyMap;\nuniform float stonyOn;\nuniform sampler2D rockColor0;\nuniform sampler2D rockColor1;\nuniform sampler2D rockColor2;\nuniform sampler2D rockNormal0;\nuniform sampler2D rockNormal1;\nuniform sampler2D rockNormal2;\nuniform vec3 layerStrike;\nuniform vec3 layerNormal;\nuniform float limeOn;' : ''))
+      .replace('#include <common>', '#include <common>\n' + (drawTreeline ? NOISE_GLSL : '') + '\nvarying float vHeight;\nuniform float bandLow;\nuniform float bandHigh;\nuniform vec3 bandColor;\nuniform float bandOpacity;\nvarying vec2 vGround;\nuniform float treeline;\nuniform vec3 forestColor;\nuniform vec4 coreBox;' + (drawTreeline ? '\nuniform sampler2D stonyMap;\nuniform float stonyOn;\nuniform sampler2D rockColor0;\nuniform sampler2D rockColor1;\nuniform sampler2D rockColor2;\nuniform sampler2D rockNormal0;\nuniform sampler2D rockNormal1;\nuniform sampler2D rockNormal2;\nuniform vec3 layerStrike;\nuniform vec3 layerNormal;\nuniform float limeOn;\nuniform sampler2D snowMap;\nuniform sampler2D snowFill;\nuniform float snowOn;\nuniform sampler2D coreSnowMap;\nuniform sampler2D coreSnowFill;' : ''))
       .replace('#include <map_fragment>', `#include <map_fragment>
         ${drawTreeline ? `
+        // Snow patches (see SNOW_MASK_VERSION): near the pass the kept snow (snowKeep) and the painted-out lower
+        // patches; outside the near area, the painted-out patches of the core level.
+        float snowKeep = 0.0;
+        if (snowOn > 0.5) {
+          vec2 fuv = (vGround + vec2(1250.0, 1000.0)) / 2500.0;
+          vec2 cuv = (vGround + vec2(4000.0, 2000.0)) / 8000.0;
+          vec3 sm = vec3(0.0);
+          vec3 fillCol = vec3(0.0);
+          if (all(greaterThan(fuv, vec2(0.0))) && all(lessThan(fuv, vec2(1.0)))) {
+            sm = texture2D(snowMap, fuv).rgb;
+            fillCol = texture2D(snowFill, fuv).rgb;
+          } else if (all(greaterThan(cuv, vec2(0.0))) && all(lessThan(cuv, vec2(1.0)))) {
+            sm = vec3(0.0, texture2D(coreSnowMap, cuv).gb);
+            fillCol = texture2D(coreSnowFill, cuv).rgb;
+          }
+          snowKeep = sm.r;
+          // Painted-out snow patches (green = how much), before the toning so the fill is darkened like its ground.
+          diffuseColor.rgb = mix(diffuseColor.rgb, fillCol, sm.g);
+          // Pale ground darkened (blue = where), at the photo's full detail.
+          vec3 sRgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+          float L = dot(sRgb, vec3(0.3, 0.59, 0.11));
+          float S = max(max(sRgb.r, sRgb.g), sRgb.b) - min(min(sRgb.r, sRgb.g), sRgb.b);
+          float newL = L > ${GROUND_KNEE.toFixed(3)} ? ${GROUND_KNEE.toFixed(3)} + (L - ${GROUND_KNEE.toFixed(3)}) * ${GROUND_SLOPE.toFixed(3)} : L;
+          float toneW = sm.b * (1.0 - smoothstep(${GROUND_GREY[0].toFixed(3)}, ${GROUND_GREY[1].toFixed(3)}, S)) * smoothstep(${GROUND_KNEE.toFixed(3)}, ${(GROUND_KNEE + 0.06).toFixed(3)}, L);
+          vec3 toned = pow(sRgb * (newL / max(L, 1e-3)) * vec3(1.04, 1.0, 0.92), vec3(2.2));
+          diffuseColor.rgb = mix(diffuseColor.rgb, toned, toneW);
+        }
         // Close-range turf (see TURF_RANGE_M).
         float turfNear = 1.0 - smoothstep(${(TURF_RANGE_M * 0.5).toFixed(1)}, ${TURF_RANGE_M.toFixed(1)}, distance(cameraPosition.xz, vGround));
         float turfH = 0.0;
@@ -219,7 +264,8 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
             }
             stony = smoothstep(0.15, 0.75, stony + (gdNoise(tp * 0.4) - 0.5) * 0.3);
           }
-          float greenish = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 12.0 + 0.4, 0.0, 1.0) * (1.0 - stony);
+          stony *= 1.0 - snowKeep; // kept snow stays snow up close
+          float greenish = clamp((diffuseColor.g - max(diffuseColor.r, diffuseColor.b)) * 12.0 + 0.4, 0.0, 1.0) * (1.0 - stony) * (1.0 - snowKeep);
           // Dark turf under the grass, as in Caitlin's look tests: deeper and greener than the pale photo.
           vec3 turf = diffuseColor.rgb * vec3(0.55, 0.68, 0.42);
           vec3 soil = vec3(0.16, 0.12, 0.08);
@@ -322,9 +368,12 @@ function addYearTints(material, band, treeline, drawTreeline, coreBox, stony) {
             float ledgeM = mix((1.0 - crack) * 0.06 + face * 0.08 + grain * 0.003, limeShade * 0.02, limeAmt);
             stoneHm = stony * mix(gravelM, ledgeM, bed) * smoothstep(${TURF_RANGE_M.toFixed(1)}, ${(TURF_RANGE_M * 0.4).toFixed(1)}, distance(cameraPosition.xz, vGround));
           }
+          // Kept snow up close: the photo's own white with soft sun cups (shallow hollows melted into old snow), a look.
+          float cups = gdNoise(tp * 1.2) * 0.6 + gdNoise(tp * 3.5) * 0.4;
+          c = mix(c, diffuseColor.rgb * (0.93 + 0.09 * cups), snowKeep);
           diffuseColor.rgb = mix(diffuseColor.rgb, c, turfNear);
           // The turf bump is skipped where the ground is all stone (it would be multiplied by zero anyway).
-          turfH = stony > 0.98 ? 0.0 : (gdFbm(tp * 6.0) * 0.7 + fine * 0.3) * (1.0 - stony) * turfNear;
+          turfH = stony > 0.98 ? 0.0 : (gdFbm(tp * 6.0) * 0.7 + fine * 0.3) * (1.0 - stony) * (1.0 - snowKeep) * turfNear;
         }` : ''}
         ${drawTreeline ? `
         if (treeline > 0.0) {
@@ -372,7 +421,24 @@ export async function loadTerrain({ glbUrl, heightsUrl, edgeMargin }) {
     map: { value: new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat) }, on: { value: 0 },
     rockColor: [0, 1, 2].map(() => ({ value: null })), rockNormal: [0, 1, 2].map(() => ({ value: null })), limeOn: { value: 0 },
     layerStrike: { value: new THREE.Vector3() }, layerNormal: { value: new THREE.Vector3() },
+    snowMap: { value: null }, snowFill: { value: null }, snowOn: { value: 0 },
+    coreSnowMap: { value: null }, coreSnowFill: { value: null },
   };
+  // Snow kept and low snow painted out (see SNOW_MASK_VERSION). Switched on once all four pictures have loaded.
+  {
+    const loader = new THREE.TextureLoader();
+    const load = (file, colour) => loader.loadAsync(`${heightsUrl}/${file}?v=${SNOW_MASK_VERSION}`).then((t) => {
+      t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      t.anisotropy = 8;
+      return t;
+    });
+    Promise.all([load('snow_near_1m.png', false), load('snow_fill_near_1m.jpg', true),
+      load('snow_core_4m.png', false), load('snow_fill_core_4m.jpg', true)]).then(([m, f, cm, cf]) => {
+      stony.snowMap.value = m; stony.snowFill.value = f; stony.coreSnowMap.value = cm; stony.coreSnowFill.value = cf;
+      stony.snowOn.value = 1;
+    }).catch((e) => console.warn('No snow masks:', e.message));
+  }
   // The layering's direction around Balme (geology review section 13): strike azimuth and dip, in degrees, azimuths
   // clockwise from north. East is +x and north is -z in the scene.
   {

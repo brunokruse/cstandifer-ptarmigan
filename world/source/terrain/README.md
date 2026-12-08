@@ -26,6 +26,7 @@ Raw downloads and all in-between files live in `world/source/dem-raw/`, which gi
 | 6. Prepare build inputs | `sh world/source/terrain/prepare_build.sh` | `build/*.bin` and `build/*_tex.jpg` |
 | 7. Build the glb | `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python world/source/terrain/build_terrain.py` | `world/exports/terrain.glb` |
 | 8. Height files | `python3 world/source/terrain/export_heights.py` | `world/exports/terrain_heights/` |
+| 9. Snow patches (needs scipy) | `python3 world/source/terrain/snow_patches.py` | `terrain_heights/snow_near_1m.png`, `snow_fill_near_1m.jpg`, `snow_core_4m.png`, `snow_fill_core_4m.jpg` |
 
 Tools: GDAL 3.13 (Homebrew), Blender 5.3, Python 3 with numpy and Pillow.
 
@@ -52,6 +53,7 @@ Steps 1 and part of 3 were run by hand on 29 Nov 2026. Saving them as scripts is
 | `neutral_paint.py` | Colours and the 2,100 to 2,600 m and 32 to 44 degree blends | A quiet base for the year layers. A look, not land cover |
 | `build_terrain.py` | Coarser levels cut out under finer ones, with a 3-cell overlap tucked 10 m (core) and 40 m (far) below | Stops a coarse level poking through or flickering where levels overlap |
 | `clean_ground.sh` | Coarse fill sizes 4, 20, 10 m | How smooth the filled ground is before natural relief is added back |
+| `snow_patches.py` (and `GROUND_KNEE` in `web/src/terrain.js`) | Snow = photo brightness over 0.82 with little colour; near the col kept at or above 2,300 m, farther out painted out below 2,700 m; pale ground darkened above brightness 0.36 at 0.3 of the slope, only under 30 to 38 degrees and below 2,600 to 2,750 m; pale blotches on meadow (brightness over 0.48, colourfulness under 0.10, at least 40 m², under 28 degrees, below 2,300 m) painted with the grass around them; the paint is sampled only from ground darker than 0.42 (`FILL_MAX_LUM`) | Tells snow from pale ground by colour (the land-cover maps have no seasonal snow). Caitlin chose "just above the col" and "removing the white" on the ground, not the mountains (2026-12-05) |
 
 ## Preview scripts (not part of the build)
 

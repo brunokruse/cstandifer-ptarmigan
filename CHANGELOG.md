@@ -2,6 +2,9 @@
 
 What changed and why, in plain language. Newest first. One line per change; the git commit has the details.
 
+## 2026-12-05
+- Snow: near the pass, patches at or above 2,300 m stay snow up close (no grey gravel, grass or stones on them) and lower ones are painted out; farther out, patches below 2,700 m are painted out and pale grey ground on gentler slopes is darkened so it no longer reads as snow. Pale grey blotches on meadow below 2,300 m are painted with the grass around them. The paint now comes only from darker ground nearby, so painted-out patches no longer look like dirty snow (`research/findings/2026-12-07-fill-fix.jpg`). Mountain faces are unchanged. New `world/source/terrain/snow_patches.py` and four pictures in `world/exports/terrain_heights/`. Before/after: `research/findings/2026-12-05-snow-before-after-v2.jpg` (the first try, with toned mountains, is `...-before-after.jpg`).
+
 ## 2026-11-29
 - Avian review of the Mont Blanc ptarmigan findings (`research/reviews/avian-2026-11-25.md`) with its checker report (`reviews/checks/avian-2026-11-25-check.md`).
 - `data/data.json` home ground now says Col de Balme. Decision: numbers with no stated method and general species descriptions stay in the notes, not in `data.json`.
