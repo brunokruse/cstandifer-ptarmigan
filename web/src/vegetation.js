@@ -13,7 +13,7 @@
 
 import * as THREE from 'three';
 import { hash } from './ground-types.js';
-import { addPlantShader, createLayerUniforms } from './vegetation-shader.js';
+import { addPlantShader, createLayerUniforms, createClimbUniforms } from './vegetation-shader.js';
 import { simpleMaterial } from './plant-lighting.js';
 
 // Separate random streams, so changing one choice (say the species split) never moves the plants.
@@ -54,12 +54,17 @@ function plantScale(settings, variant, groundM, r) {
   return lo + (hi - lo) * r;
 }
 
-// Every plant of one layer, as flat arrays per species.
-function scatter({ layers, layerName, settings, salt, heightAt, models }) {
+// Every plant of one layer, as flat arrays per species. A plant is placed if any map or assumption ever draws it.
+// denseBelowM: in scrub that no map shows (an assumption after the last map), species listed in
+// settings.denseOnlyBelowCap (green alder) are not drawn above this height (data.json scrub_timeline.caps); another
+// species is picked there instead.
+function scatter({ layers, layerName, settings, salt, heightAt, models, denseBelowM = Infinity }) {
   const grid = layers.grids.core;
   const cells = Math.round((grid.cells * grid.cell_m) / settings.cellM);
   const out = {};
   for (const name of Object.keys(settings.species)) out[name] = { x: [], y: [], z: [], turn: [], scale: [], variant: [], plant: [] };
+  const capped = settings.denseOnlyBelowCap ?? [];
+  const otherSpecies = Object.fromEntries(Object.entries(settings.species).filter(([name]) => !capped.includes(name)));
 
   for (let iz = 0; iz < cells; iz++) {
     for (let ix = 0; ix < cells; ix++) {
@@ -69,19 +74,21 @@ function scatter({ layers, layerName, settings, salt, heightAt, models }) {
         const z = -grid.y_max_m_from_pass + (iz + hash(ix, iz, s + SALT.z)) * settings.cellM;
         const side = layers.sideAt(x, z);
         if (!side) continue;
-        const bits = layers.presenceBits(layerName, side, x, z);
-        if (!bits) continue; // in none of this side's driving maps: never drawn
+        const numbers = layers.plantNumbers(layerName, side, x, z);
+        if (!numbers[0] && !numbers[3]) continue; // in none of this side's maps and no assumption adds it: never drawn
 
-        const name = pickByShare(settings.species, hash(ix, iz, s + SALT.species));
+        const ground = heightAt(x, z);
+        let name = pickByShare(settings.species, hash(ix, iz, s + SALT.species));
+        if (!numbers[0] && capped.includes(name) && ground > denseBelowM) name = pickByShare(otherSpecies, hash(ix, iz, s + SALT.species));
         const list = out[name];
         list.x.push(x);
         list.z.push(z);
-        list.y.push(heightAt(x, z) - settings.sinkM);
+        list.y.push(ground - settings.sinkM);
         list.turn.push(settings.downslope.includes(name) ? downslopeTurn(heightAt, x, z) : hash(ix, iz, s + SALT.turn) * Math.PI * 2);
         const variant = Math.floor(hash(ix, iz, s + SALT.variant) * models[name].variants.length);
         list.variant.push(variant);
-        list.scale.push(plantScale(settings, models[name].variants[variant], heightAt(x, z), hash(ix, iz, s + SALT.scale)));
-        list.plant.push(bits, layers.sides.indexOf(side));
+        list.scale.push(plantScale(settings, models[name].variants[variant], ground, hash(ix, iz, s + SALT.scale)));
+        list.plant.push(...numbers);
       }
     }
   }
@@ -106,8 +113,10 @@ function binPlants(list, grid) {
   return { n, starts, order };
 }
 
-// The numbers each plant hands the shader (aPlant, vegetation-shader.js): which maps it is in, and its side.
-const PLANT_NUMBERS = 2;
+// The numbers each plant hands the shader (aPlant, vegetation-shader.js): which maps it is in, its side, and the
+// years it is full grown before the first map and after the last (vegetation-layers.js, plantNumbers); for a young
+// climbing tree, the year it appears and which futures allow it, then two zeros.
+export const PLANT_NUMBERS = 4;
 function plantNumbers(list, i) {
   return list.plant.slice(PLANT_NUMBERS * i, PLANT_NUMBERS * i + PLANT_NUMBERS);
 }
@@ -171,18 +180,18 @@ function cushionGeometry(radius, height) {
 // The far stand-ins of one species: its card (an upright card facing the camera, or a flat mat) when cards.json has one, otherwise a
 // low cushion the size and colour of the species' first variant. Split into square tiles (FAR_TILE_M), so tiles off
 // screen are skipped.
-function farMeshes(model, list, uniforms, grid, band, heightAt, makeMaterial) {
+function farMeshes(model, list, uniforms, grid, band, heightAt, makeMaterial, presence) {
   let geometry, material, placeAt;
   if (model.card) {
     geometry = model.card.geometry;
     material = makeMaterial(new THREE.MeshStandardMaterial({ map: model.card.map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }), CARD_SKY_LIGHT);
-    addPlantShader(material, uniforms, model.card.kind, band, model.card.halves);
+    addPlantShader(material, uniforms, model.card.kind, band, model.card.halves, presence);
     placeAt = (i) => cardMatrix(list, i, model, heightAt);
   } else {
     const s = model.variants[0].size;
     geometry = cushionGeometry((s.x + s.z) / 4, s.y);
     material = makeMaterial(new THREE.MeshStandardMaterial({ color: model.colour, roughness: 0.9 }), SKY_LIGHT);
-    addPlantShader(material, uniforms, 'model', band);
+    addPlantShader(material, uniforms, 'model', band, undefined, presence);
     placeAt = (i) => plantMatrix(list, i);
   }
 
@@ -224,7 +233,7 @@ function bandsFor(model, layerSettings) {
 }
 
 // The close models of one band: one instanced mesh per variant and part, refilled as the camera moves.
-function nearMeshes(band, uniforms, group, makeMaterial) {
+function nearMeshes(band, uniforms, group, makeMaterial, presence) {
   return band.variants.map((variant) => {
     const slot = { meshes: [], capacity: 0, matrices: null, plants: null };
     slot.grow = (needed) => {
@@ -239,7 +248,7 @@ function nearMeshes(band, uniforms, group, makeMaterial) {
       slot.meshes = variant.parts.map((part) => {
         const geometry = part.geometry.clone();
         geometry.setAttribute('aPlant', slot.plants);
-        const material = addPlantShader(makeMaterial(part.material.clone(), SKY_LIGHT), uniforms, 'model', band);
+        const material = addPlantShader(makeMaterial(part.material.clone(), SKY_LIGHT), uniforms, 'model', band, undefined, presence);
         const mesh = new THREE.InstancedMesh(geometry, material, slot.capacity);
         mesh.instanceMatrix = slot.matrices;
         mesh.count = 0;
@@ -255,7 +264,9 @@ function nearMeshes(band, uniforms, group, makeMaterial) {
 
 // skyLight: the measured sky light (plant-lighting.js), used when settings.simpleLighting is on.
 // treeHeightFor(groundM, r): a full-grown tree's height in metres (tree-heights.js, from data.json).
-export async function createVegetation({ layers, models, heightAt, settings, skyLight, treeHeightFor }) {
+// climb: the young trees above today's forest after today (tree-climb.js), drawn as a third layer, or null.
+// scrubCaps: data.json scrub_timeline.caps, or null.
+export async function createVegetation({ layers, models, heightAt, settings, skyLight, treeHeightFor, climb = null, scrubCaps = null }) {
   // Every plant material passes through here: the simple (Lambert) version, or the original with its sky light share.
   const makeMaterial = (material, skyStrength) => {
     if (settings.simpleLighting) return simpleMaterial(material, skyStrength);
@@ -266,51 +277,64 @@ export async function createVegetation({ layers, models, heightAt, settings, sky
   group.name = 'vegetation';
   const layerSet = [];
 
-  for (const [layerName, layerSettings, salt] of [['forest', { ...settings.trees, heightFor: treeHeightFor }, 100], ['scrub', settings.shrubs, 200]]) {
+  // The layers to draw: forest and scrub from the maps, then the young climbing trees if there are any.
+  const layerInputs = [['forest', { ...settings.trees, heightFor: treeHeightFor }, 100], ['scrub', settings.shrubs, 200]].map(([layerName, layerSettings, salt]) => {
     const steps = layers.sides.map((side) => layers.tracks[layerName][side]);
-    const uniforms = createLayerUniforms(steps, { holdAfterLast: settings.holdAfterLast, skyLight });
     const t0 = performance.now();
-    const plants = scatter({ layers, layerName, settings: layerSettings, salt, heightAt, models });
+    const denseBelowM = layerName === 'scrub' ? (scrubCaps?.alder_dense_max_m?.value ?? Infinity) : Infinity;
+    const plants = scatter({ layers, layerName, settings: layerSettings, salt, heightAt, models, denseBelowM });
     console.info(`${layerName}: placed in ${Math.round(performance.now() - t0)} ms`);
-    const species = Object.keys(plants).map((name) => {
+    const trackRules = layers.sides.map((side) => layers.rules[layerName][side]);
+    return { layerName, layerSettings, plants, steps, presence: 'maps',
+      uniforms: createLayerUniforms(steps, trackRules, { growYears: settings.assumedGrowYears, skyLight }) };
+  });
+  if (climb) {
+    layerInputs.push({ layerName: 'climb', layerSettings: settings.trees, plants: climb.plants, steps: null, presence: 'climb',
+      uniforms: createClimbUniforms({ growYears: climb.growYears, skyLight }) });
+  }
+
+  for (const { layerName, layerSettings, plants, steps, presence, uniforms } of layerInputs) {
+    const species = Object.keys(plants).filter((name) => plants[name].x.length).map((name) => {
       const list = plants[name];
       const bands = bandsFor(models[name], layerSettings);
-      const far = farMeshes(models[name], list, uniforms, layers.grids.core, bands[bands.length - 1], heightAt, makeMaterial);
-      for (const mesh of far) { mesh.name = `${name}_far`; group.add(mesh); }
+      const far = farMeshes(models[name], list, uniforms, layers.grids.core, bands[bands.length - 1], heightAt, makeMaterial, presence);
+      for (const mesh of far) { mesh.name = `${layerName}_${name}_far`; group.add(mesh); }
       // Close bands, with the stretch of distance their plants are looked up in. Padded by the rebuild step, since
       // the camera moves that far between lookups.
       const near = bands.slice(0, -1).map((band) => ({
         name: band.name,
         from: Math.max(0, band.in[0] - REBUILD_STEP_M),
         to: band.out[1] + REBUILD_STEP_M,
-        slots: nearMeshes(band, uniforms, group, makeMaterial),
+        slots: nearMeshes(band, uniforms, group, makeMaterial, presence),
       }));
       return { name, list, far, bins: binPlants(list, layers.grids.core), near };
     });
-    layerSet.push({ layerName, uniforms, species, steps });
+    layerSet.push({ layerName, uniforms, species, steps, presence });
   }
 
-  // Which of a track's maps matter in this year, as bits: the data year's own map, or the two maps around a gap.
-  // Close models are only built for plants in one of those maps (the rest are drawn at size 0 anyway).
-  function mapsInPlay(trackSteps, year) {
-    const n = trackSteps.length;
-    if (!n || year < trackSteps[0].year) return 0;
-    if (year >= trackSteps[n - 1].year + 1) return settings.holdAfterLast ? 1 << (n - 1) : 0;
-    for (let i = 0; i < n; i++) {
-      if (year < trackSteps[i].year + 1) return 1 << i;
-      if (i + 1 < n && year < trackSteps[i + 1].year) return (1 << i) | (1 << (i + 1));
-    }
-    return 0;
-  }
-  let lastInPlay = '';
+  // The close models are rebuilt when the clock passes into a new year (plants start and stop growing then), or the
+  // camera moves far enough.
+  let lastBuiltKey = '';
 
   // Refill each close band with the plants in its stretch of distance from the camera.
   const lastBuilt = new THREE.Vector3(Infinity, 0, 0);
   const grid = layers.grids.core;
-  function rebuildNear(camera, year) {
+  // Which plants of a layer can be drawn now or within the coming year, as a test on plant i: for the maps, the
+  // plant has some size this year or next (vegetation-layers.js, presence, the shader's rule); for the young trees,
+  // the chosen future allows it. Plants drawn at size 0 get no close model.
+  function wantedTest(layer, year, futureBit) {
+    if (layer.presence === 'climb') return (list, i) => (list.plant[PLANT_NUMBERS * i + 1] & futureBit) !== 0;
+    const next = Math.floor(year) + 1;
+    return (list, i) => {
+      const numbers = plantNumbers(list, i);
+      return layers.presence(layer.layerName, numbers, year) > 0 || layers.presence(layer.layerName, numbers, next) > 0;
+    };
+  }
+
+  function rebuildNear(camera, year, futureBit) {
     const c = camera.position;
     for (const layer of layerSet) {
-      const inPlay = layer.steps.map((trackSteps) => mapsInPlay(trackSteps, year));
+      const wanted = wantedTest(layer, year, futureBit);
       for (const sp of layer.species) {
         const { list, bins, near } = sp;
         const reach = Math.max(...near.map((band) => band.to));
@@ -329,7 +353,7 @@ export async function createVegetation({ layers, models, heightAt, settings, sky
                 const dx = list.x[i] - c.x, dy = list.y[i] - c.y, dz = list.z[i] - c.z;
                 const d2 = dx * dx + dy * dy + dz * dz;
                 if (d2 >= reach * reach) continue;
-                if (!(list.plant[PLANT_NUMBERS * i] & inPlay[list.plant[PLANT_NUMBERS * i + 1]])) continue; // not in any map in play
+                if (!wanted(list, i)) continue; // not in any map in play, or not on the chosen future
                 near.forEach((band, n) => {
                   if (d2 < band.from * band.from || d2 >= band.to * band.to) return;
                   picked[n][list.variant[i] % band.slots.length].push(i); // LOD1 may have fewer variants
@@ -357,13 +381,17 @@ export async function createVegetation({ layers, models, heightAt, settings, sky
 
   return {
     group,
-    // Call every frame with the clock's year (a fraction is fine) and the camera.
-    update(year, camera) {
-      for (const layer of layerSet) layer.uniforms.uYear.value = year;
-      const inPlay = layerSet.map((layer) => layer.steps.map((t) => mapsInPlay(t, year)).join()).join('|');
-      if (inPlay !== lastInPlay || camera.position.distanceTo(lastBuilt) > REBUILD_STEP_M) {
-        lastInPlay = inPlay;
-        rebuildNear(camera, year);
+    // Call every frame with the clock's year (a fraction is fine), the camera, and the chosen future's bit for the
+    // young trees (climb.futureBit: 0 before today or with no future chosen).
+    update(year, camera, futureBit = 0) {
+      for (const layer of layerSet) {
+        layer.uniforms.uYear.value = year;
+        if (layer.uniforms.uFuture) layer.uniforms.uFuture.value = futureBit;
+      }
+      const yearKey = `${Math.floor(year)}|${futureBit}`;
+      if (yearKey !== lastBuiltKey || camera.position.distanceTo(lastBuilt) > REBUILD_STEP_M) {
+        lastBuiltKey = yearKey;
+        rebuildNear(camera, year, futureBit);
       }
     },
     // Instance counts, for the ?fps readout and the README: every plant, and how many are in each close band.
@@ -373,7 +401,8 @@ export async function createVegetation({ layers, models, heightAt, settings, sky
         for (const sp of layer.species) {
           const close = {};
           for (const band of sp.near) close[band.name] = band.slots.reduce((s, slot) => s + (slot.meshes[0]?.count ?? 0), 0);
-          result[sp.name] = { all: sp.list.x.length, close };
+          // The climb layer reads as "young" in the readout: the words on screen call them young trees.
+          result[layer.layerName === 'climb' ? `young ${sp.name}` : sp.name] = { all: sp.list.x.length, close };
         }
       }
       return result;

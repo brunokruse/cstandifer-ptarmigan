@@ -1,7 +1,7 @@
 {
   "meta": {
     "site": "Col de Balme",
-    "updated": "2026-12-02",
+    "updated": "2026-12-08",
     "today_year": 2026,
     "first_year": 1850,
     "last_year": 2100,
@@ -432,7 +432,7 @@
         "status": "missing",
         "sources": []
       },
-      "note": "No forest outline for the Swiss side in the 1860s. Dufour and Siegfried maps are symbols only (method A: no tracing)."
+      "note": "No forest outline for the Swiss side in the 1860s. The scene uses a forest map derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows (block forest_derived_ch), labelled placeholder."
     },
     {
       "year": 1863,
@@ -756,5 +756,531 @@
         "cells_10m": 1688
       }
     ]
+  },
+  "treeline_climb_scenario": {
+    "what": "A possible future: young trees creep uphill above the forest edge shown today at the pace measured in other Alpine valleys, never past the chosen future's forest limit. Not a forecast.",
+    "status": "scenario",
+    "sources": [
+      "S16",
+      "S51",
+      "S200"
+    ],
+    "start_year": 2023,
+    "end_year": 2100,
+    "start_from": {
+      "fr": "French side: IGN OCS GE 2023 forest (2023_fr_forest)",
+      "ch": "Swiss side: BFS Arealstatistik 2016 forest, held to 2023 (2016_ch_forest), the Swiss forest the scene shows"
+    },
+    "rate_m_per_decade": 10,
+    "rate_low_m_per_decade": 3.5,
+    "rate_high_m_per_decade": 15,
+    "range_sources": {
+      "low": [
+        "S296"
+      ],
+      "high": [
+        "S51"
+      ]
+    },
+    "rate_study": "Frei et al. 2023, Dischma valley near Davos, 1972 to 2012",
+    "rate_sources": [
+      "S16"
+    ],
+    "range_studies": {
+      "low": "Northern Hemisphere average over 143 sites, Lu et al. 2021",
+      "high": "Becca di Viou, 1974 to 2008, Leonelli et al. 2011"
+    },
+    "range_is": "our choice",
+    "faster_published": [
+      {
+        "m_per_decade": 35,
+        "words": "the forest line in the French Pyrenees, 1993 to 2010",
+        "sources": [
+          "S302"
+        ]
+      },
+      {
+        "m_per_decade": 42,
+        "words": "the fastest spot in the Dischma valley study, a local maximum",
+        "sources": [
+          "S16"
+        ]
+      },
+      {
+        "m_per_decade": 32.7,
+        "words": "woody plants across the Alps, a shift of where species grow, not a treeline",
+        "sources": [
+          "S297"
+        ]
+      }
+    ],
+    "faster_not_used_because": "they come from another mountain range, a single spot, or species rather than a treeline",
+    "rise_by_end_m": 77.0,
+    "rise_by_end_low_m": 26.9,
+    "rise_by_end_high_m": 115.5,
+    "same_rate_both_futures": true,
+    "caps": {
+      "action": {
+        "pathway": "RCP2.6",
+        "model": "DMI_HIRHAM_ECEARTH_EUR11",
+        "ch": {
+          "mask": "2070-2099_rcp26",
+          "period": "2070-2099",
+          "first_year": 2070,
+          "last_year": 2099,
+          "pathway": "RCP2.6",
+          "model": "DMI_HIRHAM_ECEARTH_EUR11",
+          "sources": [
+            "S293",
+            "S260"
+          ],
+          "status": "projected",
+          "note": "FOEN/BAFU natural upper timberline, Swiss side"
+        },
+        "fr": {
+          "mask": "2070-2099_rcp26_derived_fr",
+          "period": "2070-2099",
+          "first_year": 2070,
+          "last_year": 2099,
+          "pathway": "RCP2.6",
+          "model": "DMI_HIRHAM_ECEARTH_EUR11",
+          "sources": [
+            "S293",
+            "S260"
+          ],
+          "status": "scenario",
+          "note": "Derived by us from the Swiss FOEN model by elevation and aspect; not a published value (manifest timberline_derived_fr). Status scenario (Caitlin, 2026-12-07)"
+        }
+      },
+      "usual": {
+        "pathway": "RCP8.5",
+        "model": "CLMCOM-CCLM5_HADGEM_EUR44",
+        "ch": {
+          "mask": "2070-2099_rcp85",
+          "period": "2070-2099",
+          "first_year": 2070,
+          "last_year": 2099,
+          "pathway": "RCP8.5",
+          "model": "CLMCOM-CCLM5_HADGEM_EUR44",
+          "sources": [
+            "S293",
+            "S260"
+          ],
+          "status": "projected",
+          "note": "FOEN/BAFU natural upper timberline, Swiss side"
+        },
+        "fr": {
+          "mask": "2070-2099_rcp85_derived_fr",
+          "period": "2070-2099",
+          "first_year": 2070,
+          "last_year": 2099,
+          "pathway": "RCP8.5",
+          "model": "CLMCOM-CCLM5_HADGEM_EUR44",
+          "sources": [
+            "S293",
+            "S260"
+          ],
+          "status": "scenario",
+          "note": "Derived by us from the Swiss FOEN model by elevation and aspect; not a published value (manifest timberline_derived_fr). Status scenario (Caitlin, 2026-12-07)"
+        }
+      }
+    },
+    "gap_check": {
+      "action": {
+        "ch": {
+          "median_gap_m": 134,
+          "share_reaching_by_end": 0.32
+        },
+        "fr": {
+          "median_gap_m": 332,
+          "share_reaching_by_end": 0.0
+        }
+      },
+      "usual": {
+        "ch": {
+          "median_gap_m": 325,
+          "share_reaching_by_end": 0.08
+        },
+        "fr": {
+          "median_gap_m": 570,
+          "share_reaching_by_end": 0.0
+        }
+      }
+    },
+    "gap_check_note": "Highest quarter of each side's start-forest edge cells (start_from); gap to the nearest limit line cell. Full numbers in research/findings/2026-12-07-treeline-climb-stats.json",
+    "note": "Past rates mix pastures being left and warming (S50, S200, S16, S297); Balme still has a summer herd (S85). So this is 'the same pace as before', not a climate projection, and never credited to climate alone. The rate measures scattered trees (the treeline), not mapped forest: the start forest stays as mapped, new trees are added above it. Same rate in both futures (no source gives a rate per pathway); only the cap differs. Where each new tree stands is a placeholder.",
+    "french_side_caveat": {
+      "words": "In the French northern Alps the forest line stopped rising after 1994. Across Haute-Savoie, which includes Balme's French side, it fell 69 m on average from 1994 to 2007: a regional average, not a measurement at Balme. The study says pressure from tourism may be the cause",
+      "sources": [
+        "S200"
+      ],
+      "note": "So the French-side climb is even more a possible future than the Swiss one. Kept as built (Caitlin, 2026-12-07: assumptions from the data, not stopping)."
+    },
+    "computed_by": "data/scripts/treeline_climb.py"
+  },
+  "scrub_timeline": {
+    "what": "Scrub every year from 1850 to 2100 where no map exists: held flat while the cows were on the alps, growing after they left, and growing after the last map at the measured Balme rate. Our assumption from the Swiss maps, never a record.",
+    "review": "research/reviews/forest-2026-12-07-scrub-change.md",
+    "computed_by": "data/scripts/scrub_timeline.py",
+    "rates_ha_per_year": {
+      "what": "Swiss scrub growth in the Balme boxes, from the BFS Arealstatistik maps (our computation)",
+      "status": "measured",
+      "sources": [
+        "S274",
+        "S275"
+      ],
+      "core": {
+        "mean": 2.08,
+        "low": 0.87,
+        "high": 3.41
+      },
+      "near": {
+        "mean": 1.05,
+        "low": 0.39,
+        "high": 2.28
+      },
+      "mean_period": "1982 to 2016",
+      "low_period": "1982 to 1995",
+      "high_period": "2007 to 2016",
+      "boxes": "core: 8 x 8 km around the pass; near: 2.5 km around the pass"
+    },
+    "sides": {
+      "ch": {
+        "before": {
+          "status": "placeholder",
+          "first_map_year": 1982,
+          "grow_from_year": 1960,
+          "floor_share_of_first_map": {
+            "core": 0.87,
+            "near": 0.53
+          },
+          "floor_ha": {
+            "core": 307.8,
+            "near": 25.7
+          },
+          "rule": "Flat from 1850 to 1960 at the 1982 map minus 22 years of the 1982 to 2016 mean rate, then growing at that rate to the 1982 map",
+          "derived_from": "Swiss BFS Arealstatistik scrub 1982 to 2016 (our computation)",
+          "sources": [
+            "S274",
+            "S275",
+            "S44",
+            "S85",
+            "S307"
+          ],
+          "mask": "scrub_ch_before",
+          "grow_from_basis": {
+            "short": "a start year borrowed from the French Chamonix valley; Swiss-side dates missing; Balme is still grazed in summer",
+            "words": "our assumed year, borrowed from the French Chamonix valley, where the last farming families gave up their cows in the 1950s and 1960s. Dates for the Swiss side are missing, and Balme still has a summer herd today",
+            "sources": [
+              "S85",
+              "S44"
+            ]
+          },
+          "floor_basis": {
+            "words": "many green alder stands changed little for decades",
+            "sources": [
+              "S307"
+            ]
+          },
+          "note": "Start year 1960 is our assumption, borrowed from the French Chamonix valley: the middle of the 1950s to 1960s cow departures there (S85, S44). Swiss-side dates are missing, and Balme is still grazed today, a herd from mid-June to early September (S85). Flat before it because no rate exists. Pre-1982 scrub at Balme is not mapped (missing)."
+        },
+        "after": {
+          "status": "scenario",
+          "status_until_today": "placeholder",
+          "last_map_year": 2016,
+          "rate_ha_per_year": {
+            "core": 2.08,
+            "near": 1.05
+          },
+          "rule": "Grows from the 2016 map at the 1982 to 2016 mean Balme rate, the same in both futures",
+          "derived_from": "Swiss BFS Arealstatistik scrub 1982 to 2016 (our computation)",
+          "sources": [
+            "S274",
+            "S275",
+            "S308"
+          ],
+          "mask": "scrub_ch_after",
+          "pace_words": "the measured Balme pace (Swiss maps)",
+          "note": "Same rate in both futures: the one study we found with rates per pathway (one 61 ha Swiss pasture, RCP4.5 against RCP8.5) finds no faster woody encroachment under RCP8.5, and finds grazing the strongest lever (S308). A 'same pace as before' scenario, mixing grazing and warming, not a climate projection. Years after the map up to today are not mapped (placeholder)."
+        }
+      },
+      "fr": {
+        "before": {
+          "status": "placeholder",
+          "first_map_year": 2023,
+          "grow_from_year": 1960,
+          "floor_share_of_first_map": {
+            "core": 0.7,
+            "near": 0.28
+          },
+          "rule": "The 2023 French map scaled by the Swiss scrub curve: French area = 2023 area x Swiss area that year / Swiss area in 2023",
+          "derived_from": "derived from the Swiss series (BFS Arealstatistik scrub, the Swiss curve above)",
+          "sources": [
+            "S183",
+            "S274",
+            "S275",
+            "S44",
+            "S85"
+          ],
+          "mask": "scrub_fr_before",
+          "hud_words": "the 2023 map scaled back by the Swiss scrub curve, derived from the Swiss series",
+          "note": "Ours. The French grazing history (S44, S85) has the same timing as the Swiss side's borrowed start. BD Foret v2 2008 (775 ha) is not used against OCS GE (426 ha): different methods, no trend."
+        },
+        "after": {
+          "status": "scenario",
+          "status_until_today": "placeholder",
+          "last_map_year": 2023,
+          "rate_ha_per_year": {
+            "core": 2.01,
+            "near": 0.41
+          },
+          "rule": "Grows from the 2023 map at the Swiss rate as a share of the area (Swiss mean rate / Swiss area in 2023), the same in both futures",
+          "derived_from": "derived from the Swiss series (BFS Arealstatistik scrub)",
+          "sources": [
+            "S183",
+            "S274",
+            "S275",
+            "S308"
+          ],
+          "mask": "scrub_fr_after",
+          "pace_words": "the Swiss pace, derived from the Swiss series",
+          "caveat": {
+            "words": "The French side is a ski area, where pistes may keep scrub down. Across Haute-Savoie, a regional average that includes Balme's French side, the forest line fell after 1994, and the study says pressure from tourism may be the cause",
+            "sources": [
+              "S200"
+            ]
+          },
+          "note": "The French side is a ski area: pistes may keep scrub down. Across Haute-Savoie (a regional mean, not Balme) the forest line fell after 1994, which S200 says may be due to tourism pressure. No source at Balme. Shown anyway, as a possible future."
+        }
+      }
+    },
+    "same_pace_basis": {
+      "words": "the one study we found with rates per pathway, on one 61 ha Swiss pasture comparing RCP4.5 with RCP8.5, does not find faster scrub under the warmer one, and finds grazing the strongest lever",
+      "sources": [
+        "S308"
+      ]
+    },
+    "caps": {
+      "alder_dense_max_m": {
+        "value": 2300,
+        "sources": [
+          "S263"
+        ],
+        "basis": "general Alpine range for dense green alder (1,600 to 2,300 m), not measured at Balme"
+      },
+      "any_scrub_max_m": {
+        "value": 2500,
+        "sources": [
+          "S263",
+          "S305"
+        ],
+        "basis": "scattered alder to 2,500 m (S263); Stelvio shrubland reached 2,500 m by 2003 (S305)"
+      },
+      "front_max_m_per_decade": {
+        "value": 33,
+        "sources": [
+          "S297"
+        ],
+        "basis": "Alpine woody plants +32.7 m per decade (S297); Balme scrub top 29 to 36 m per decade 1982 to 2016 (our computation)"
+      },
+      "never_on": "rock, scree, ice, water, built ground, today's tracks and lift pads, mapped forest (swissTLM3D 2026-02, OCS GE 2023, the scene's last forest map per side)",
+      "never_on_sources": [
+        "S182",
+        "S183"
+      ]
+    },
+    "placement": {
+      "status": "placeholder",
+      "what": "How cells are ranked: our guess, not data",
+      "gully_radius_m": 30,
+      "density_radius_m": 50,
+      "gully_bonus_m": 20,
+      "reach_m": 300,
+      "growth_order": "Distance from the last map's scrub across open ground, minus a bonus for gullies and moist north slopes (S263, S307; infill first borrowed from forest, S50)",
+      "loss_order": "Backwards from the first map: highest, most isolated, least gully-like cells go first (S263, S307)",
+      "sources": [
+        "S263",
+        "S307",
+        "S50"
+      ]
+    },
+    "ran_out_of_open_ground": {
+      "Swiss side near the col": 2079
+    },
+    "area_ha": {
+      "ch": {
+        "1850": {
+          "core": 307.9,
+          "near": 25.7
+        },
+        "1900": {
+          "core": 307.9,
+          "near": 25.7
+        },
+        "1950": {
+          "core": 307.9,
+          "near": 25.7
+        },
+        "1960": {
+          "core": 307.9,
+          "near": 25.7
+        },
+        "1982": {
+          "core": 353.5,
+          "near": 48.8
+        },
+        "2000": {
+          "core": 376.8,
+          "near": 58.1
+        },
+        "2016": {
+          "core": 424.3,
+          "near": 84.5
+        },
+        "2023": {
+          "core": 438.8,
+          "near": 91.9
+        },
+        "2026": {
+          "core": 445.0,
+          "near": 95.0
+        },
+        "2050": {
+          "core": 494.9,
+          "near": 120.2
+        },
+        "2100": {
+          "core": 576.1,
+          "near": 150.1
+        }
+      },
+      "fr": {
+        "1850": {
+          "core": 298.6,
+          "near": 10.1
+        },
+        "1900": {
+          "core": 298.6,
+          "near": 10.1
+        },
+        "1950": {
+          "core": 298.6,
+          "near": 10.1
+        },
+        "1960": {
+          "core": 298.6,
+          "near": 10.1
+        },
+        "1982": {
+          "core": 342.9,
+          "near": 19.2
+        },
+        "2000": {
+          "core": 365.4,
+          "near": 22.8
+        },
+        "2016": {
+          "core": 411.3,
+          "near": 33.2
+        },
+        "2023": {
+          "core": 425.4,
+          "near": 36.1
+        },
+        "2026": {
+          "core": 431.5,
+          "near": 37.3
+        },
+        "2050": {
+          "core": 479.8,
+          "near": 47.2
+        },
+        "2100": {
+          "core": 580.5,
+          "near": 67.9
+        }
+      }
+    },
+    "area_note": "Scrub shown in the scene (full-grown cells), core box and near box. Every year: research/findings/2026-12-07-scrub-timeline-stats.json"
+  },
+  "forest_timeline": {
+    "what": "Forest in years no map covers, where the scene needs it. Our assumption, never a record.",
+    "computed_by": "data/scripts/swiss_forest_before_1982.py",
+    "sides": {
+      "ch": {
+        "derived_map": {
+          "year": 1863,
+          "status": "placeholder",
+          "words": "derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows",
+          "mask": "forest_ch_derived_1863",
+          "coverage": "side_ch",
+          "rule": "The Swiss 1982 forest, minus the share the French forest gained at the same height and slope direction between 1863 and 2023 (net, scaled to 119 of 160 years), fringe and higher ground first; plus every spot the 1879 Siegfried map shows as forest",
+          "derived_from": "French forest maps 1863 (IGN Etat-major) and 2023 (IGN OCS GE); Swiss 1982 Arealstatistik; Siegfried map 1879",
+          "sources": [
+            "S236",
+            "S273",
+            "S183",
+            "S274",
+            "S275",
+            "S230",
+            "S231",
+            "S265"
+          ],
+          "credit": "Siegfried map, ©swisstopo",
+          "french_years": [
+            1863,
+            2023
+          ],
+          "swiss_map_year": 1982,
+          "siegfried_years": "1878/79",
+          "band_m": 100,
+          "scaling_years": {
+            "swiss": 119,
+            "french": 160
+          },
+          "linear_scaling": "Our assumption: each French height and direction bin changed linearly in time, so the Swiss 1982 map sits 119/160 of the way along",
+          "lost_forest": "Placed only where the 1879 map shows forest the 1982 map does not (37.6 ha). The French rule expects about 47 ha of gross loss, mostly the 1863 map's position error; no other lost forest is placed. Part of the 37.6 ha may be our tracing spilling 40 to 80 m past the map's symbols, not real loss",
+          "lost_forest_caveat": {
+            "words": "Our tracing of the Siegfried map can spill 40 to 80 m past the map's forest symbols, so part of that lost forest may be our tracing, not forest that was really there",
+            "sources": []
+          },
+          "caveats": [
+            {
+              "words": "The French valley is not the Trient valley",
+              "sources": []
+            },
+            {
+              "words": "The 1863 French map's positions can be off by 41 to 95 m",
+              "sources": [
+                "S273"
+              ]
+            },
+            {
+              "words": "Our reading of the Siegfried map misses open forest and the upper edge",
+              "sources": []
+            },
+            {
+              "words": "Old Swiss mountain maps mix rock, scree and forest signs, so mapping rules can fake change",
+              "sources": [
+                "S265"
+              ]
+            }
+          ],
+          "note": "Between this map and 1982 each tree that differs grows or shrinks steadily (placeholder transition); before 1863 this map is held back. S265: Swiss forest grew from 1880 to 2000, mainly on former pasture, and Siegfried mountain sheets are hard to read; mapping rules can fake change. The French valley's history is not the Trient's.",
+          "area_ha": {
+            "derived_1863": 200.8,
+            "siegfried_1879": 80.7,
+            "arealstatistik_1982": 213.9
+          },
+          "p95_m": {
+            "derived_1863": 2071,
+            "siegfried_1879": 1883,
+            "arealstatistik_1982": 2095
+          },
+          "removed_from_1982_ha": 50.7,
+          "siegfried_added_ha": 37.6
+        }
+      }
+    }
   }
 }

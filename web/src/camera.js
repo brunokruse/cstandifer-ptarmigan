@@ -3,6 +3,10 @@
 
 import * as THREE from 'three';
 
+// How far above the ground the camera always stays, in metres. camera-glide.js uses the same value, so a flight
+// ends exactly where the follow camera sits.
+export const GROUND_CLEARANCE_M = 0.4;
+
 export function createFollowCamera(aspect, wideView, groundAt = null) {
   // Units are metres; the far plane reaches the far mountains (the world is 36 km across).
   const camera = new THREE.PerspectiveCamera(55, aspect, 0.05, 80000);
@@ -39,7 +43,7 @@ export function createFollowCamera(aspect, wideView, groundAt = null) {
     );
     close.lerp(wanted, 1 - Math.exp(-ease * dt));
     // Never let the close camera sink into a slope behind the bird.
-    if (groundAt) close.y = Math.max(close.y, groundAt(close.x, close.z) + 0.4);
+    if (groundAt) close.y = Math.max(close.y, groundAt(close.x, close.z) + GROUND_CLEARANCE_M);
     closeTarget.set(
       bird.position.x + Math.sin(heading) * lookAhead,
       smoothY + 0.25,

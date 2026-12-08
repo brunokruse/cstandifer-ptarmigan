@@ -1,0 +1,28 @@
+{
+ "made_by": "world/source/terrain/siegfried_forest.py",
+ "map_time": 1879,
+ "rings_found": 289,
+ "rings_dropped_as_rock": 89,
+ "rings_kept": 200,
+ "siegfried": {
+  "area_ha_core_box": 80.7,
+  "area_ha_near_box": 0.6,
+  "median_m": 1585,
+  "p95_m": 1883,
+  "p99_m": 1995,
+  "max_m": 2043
+ },
+ "arealstatistik_1982": {
+  "area_ha_core_box": 213.9,
+  "median_m": 1759,
+  "p95_m": 2095,
+  "p99_m": 2199,
+  "max_m": 2283
+ },
+ "overlap_ha": 43.1,
+ "share_of_siegfried_in_1982_forest": 0.53,
+ "share_of_1982_in_siegfried_forest": 0.2,
+ "iou": 0.17,
+ "siegfried_only_ha": 37.6,
+ "only_1982_ha": 170.8
+}

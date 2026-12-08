@@ -1,0 +1,391 @@
+{
+ "settings": {
+  "dem_blur_sigma_m": 25,
+  "near_limit_band_m": 150,
+  "min_cells_near_limit": 300,
+  "flat_below_deg": 5,
+  "steep_from_deg": 25
+ },
+ "swiss_cells_by_sector": {
+  "N": 54814,
+  "NE": 44041,
+  "E": 27877,
+  "SE": 14650,
+  "S": 4734,
+  "SW": 13904,
+  "W": 15882,
+  "NW": 30420
+ },
+ "french_cells_by_sector": {
+  "N": 41954,
+  "NE": 9690,
+  "E": 24508,
+  "SE": 42160,
+  "S": 28614,
+  "SW": 60073,
+  "W": 119705,
+  "NW": 106974
+ },
+ "periods": {
+  "1981-2010": {
+   "label": "1981-2010 climate",
+   "limit_m_all_directions": 2117,
+   "limit_m_by_sector": {
+    "N": 2104,
+    "NE": 2110,
+    "E": 2124,
+    "SE": 2133,
+    "S": 2161,
+    "SW": 2157,
+    "W": 2151,
+    "NW": 2119
+   },
+   "swiss_cells_near_limit_by_sector": {
+    "N": 15331,
+    "NE": 8433,
+    "E": 6201,
+    "SE": 6142,
+    "S": 715,
+    "SW": 3737,
+    "W": 5170,
+    "NW": 8754
+   },
+   "check_split_halves": {
+    "west_vs_east: fit first, test second": {
+     "with_aspect": {
+      "all_cells": 0.986,
+      "cells_near_limit": 0.932,
+      "n_near": 21215
+     },
+     "elevation_only": {
+      "all_cells": 0.984,
+      "cells_near_limit": 0.92,
+      "n_near": 21215
+     }
+    },
+    "west_vs_east: fit second, test first": {
+     "with_aspect": {
+      "all_cells": 0.977,
+      "cells_near_limit": 0.94,
+      "n_near": 33474
+     },
+     "elevation_only": {
+      "all_cells": 0.971,
+      "cells_near_limit": 0.921,
+      "n_near": 33474
+     }
+    },
+    "north_vs_south: fit first, test second": {
+     "with_aspect": {
+      "all_cells": 0.993,
+      "cells_near_limit": 0.944,
+      "n_near": 12306
+     },
+     "elevation_only": {
+      "all_cells": 0.995,
+      "cells_near_limit": 0.962,
+      "n_near": 12306
+     }
+    },
+    "north_vs_south: fit second, test first": {
+     "with_aspect": {
+      "all_cells": 0.968,
+      "cells_near_limit": 0.929,
+      "n_near": 42130
+     },
+     "elevation_only": {
+      "all_cells": 0.965,
+      "cells_near_limit": 0.923,
+      "n_near": 42130
+     }
+    }
+   },
+   "slope_check_limit_m": {
+    "N": {
+     "gentle": 2121,
+     "steep": 2103
+    },
+    "NE": {
+     "gentle": 2103,
+     "steep": 2110
+    },
+    "E": {
+     "gentle": 2126,
+     "steep": 2124
+    },
+    "SE": {
+     "gentle": 2139,
+     "steep": 2133
+    },
+    "S": {
+     "gentle": null,
+     "steep": 2161
+    },
+    "SW": {
+     "gentle": null,
+     "steep": 2157
+    },
+    "W": {
+     "gentle": 2163,
+     "steep": 2151
+    },
+    "NW": {
+     "gentle": 2141,
+     "steep": 2118
+    }
+   },
+   "fit_on_all_swiss": {
+    "all_cells": 0.987,
+    "cells_near_limit": 0.957
+   },
+   "edge_cells_per_km2_below": {
+    "bafu_swiss": 216.0,
+    "derived_french": 44.1
+   },
+   "area_below_limit_ha_core_box": {
+    "bafu_swiss": 800.9,
+    "derived_french": 2692.0
+   }
+  },
+  "2070-2099_rcp26": {
+   "label": "2070-2099, RCP2.6",
+   "limit_m_all_directions": 2232,
+   "limit_m_by_sector": {
+    "N": 2223,
+    "NE": 2223,
+    "E": 2237,
+    "SE": 2250,
+    "S": 2257,
+    "SW": 2279,
+    "W": 2242,
+    "NW": 2230
+   },
+   "swiss_cells_near_limit_by_sector": {
+    "N": 13439,
+    "NE": 9009,
+    "E": 5907,
+    "SE": 5785,
+    "S": 1270,
+    "SW": 3008,
+    "W": 3900,
+    "NW": 8550
+   },
+   "check_split_halves": {
+    "west_vs_east: fit first, test second": {
+     "with_aspect": {
+      "all_cells": 0.989,
+      "cells_near_limit": 0.945,
+      "n_near": 20445
+     },
+     "elevation_only": {
+      "all_cells": 0.987,
+      "cells_near_limit": 0.932,
+      "n_near": 20445
+     }
+    },
+    "west_vs_east: fit second, test first": {
+     "with_aspect": {
+      "all_cells": 0.981,
+      "cells_near_limit": 0.956,
+      "n_near": 30153
+     },
+     "elevation_only": {
+      "all_cells": 0.978,
+      "cells_near_limit": 0.943,
+      "n_near": 30153
+     }
+    },
+    "north_vs_south: fit first, test second": {
+     "with_aspect": {
+      "all_cells": 0.995,
+      "cells_near_limit": 0.974,
+      "n_near": 18066
+     },
+     "elevation_only": {
+      "all_cells": 0.993,
+      "cells_near_limit": 0.962,
+      "n_near": 18066
+     }
+    },
+    "north_vs_south: fit second, test first": {
+     "with_aspect": {
+      "all_cells": 0.977,
+      "cells_near_limit": 0.947,
+      "n_near": 33285
+     },
+     "elevation_only": {
+      "all_cells": 0.973,
+      "cells_near_limit": 0.934,
+      "n_near": 33285
+     }
+    }
+   },
+   "slope_check_limit_m": {
+    "N": {
+     "gentle": 2223,
+     "steep": 2220
+    },
+    "NE": {
+     "gentle": 2224,
+     "steep": 2223
+    },
+    "E": {
+     "gentle": 2237,
+     "steep": 2234
+    },
+    "SE": {
+     "gentle": 2248,
+     "steep": 2251
+    },
+    "S": {
+     "gentle": 2256,
+     "steep": 2270
+    },
+    "SW": {
+     "gentle": null,
+     "steep": 2280
+    },
+    "W": {
+     "gentle": 2237,
+     "steep": 2251
+    },
+    "NW": {
+     "gentle": 2227,
+     "steep": 2234
+    }
+   },
+   "fit_on_all_swiss": {
+    "all_cells": 0.989,
+    "cells_near_limit": 0.966
+   },
+   "edge_cells_per_km2_below": {
+    "bafu_swiss": 169.1,
+    "derived_french": 30.1
+   },
+   "area_below_limit_ha_core_box": {
+    "bafu_swiss": 1021.4,
+    "derived_french": 2888.8
+   }
+  },
+  "2070-2099_rcp85": {
+   "label": "2070-2099, RCP8.5",
+   "limit_m_all_directions": 2469,
+   "limit_m_by_sector": {
+    "N": 2449,
+    "NE": 2465,
+    "E": 2481,
+    "SE": 2504,
+    "S": 2517,
+    "SW": 2510,
+    "W": 2503,
+    "NW": 2471
+   },
+   "swiss_cells_near_limit_by_sector": {
+    "N": 9218,
+    "NE": 8584,
+    "E": 3568,
+    "SE": 2268,
+    "S": 2046,
+    "SW": 1989,
+    "W": 1271,
+    "NW": 5264
+   },
+   "check_split_halves": {
+    "west_vs_east: fit first, test second": {
+     "with_aspect": {
+      "all_cells": 0.994,
+      "cells_near_limit": 0.95,
+      "n_near": 13353
+     },
+     "elevation_only": {
+      "all_cells": 0.991,
+      "cells_near_limit": 0.929,
+      "n_near": 13353
+     }
+    },
+    "west_vs_east: fit second, test first": {
+     "with_aspect": {
+      "all_cells": 0.978,
+      "cells_near_limit": 0.931,
+      "n_near": 20771
+     },
+     "elevation_only": {
+      "all_cells": 0.977,
+      "cells_near_limit": 0.93,
+      "n_near": 20771
+     }
+    },
+    "north_vs_south: fit first, test second": {
+     "with_aspect": {
+      "all_cells": 0.989,
+      "cells_near_limit": 0.961,
+      "n_near": 28354
+     },
+     "elevation_only": {
+      "all_cells": 0.965,
+      "cells_near_limit": 0.874,
+      "n_near": 28354
+     }
+    },
+    "north_vs_south: fit second, test first": {
+     "with_aspect": {
+      "all_cells": 0.988,
+      "cells_near_limit": 0.945,
+      "n_near": 6247
+     },
+     "elevation_only": {
+      "all_cells": 0.986,
+      "cells_near_limit": 0.916,
+      "n_near": 6247
+     }
+    }
+   },
+   "slope_check_limit_m": {
+    "N": {
+     "gentle": 2459,
+     "steep": 2449
+    },
+    "NE": {
+     "gentle": 2470,
+     "steep": 2461
+    },
+    "E": {
+     "gentle": 2484,
+     "steep": 2481
+    },
+    "SE": {
+     "gentle": 2499,
+     "steep": 2507
+    },
+    "S": {
+     "gentle": 2518,
+     "steep": 2517
+    },
+    "SW": {
+     "gentle": null,
+     "steep": 2510
+    },
+    "W": {
+     "gentle": null,
+     "steep": 2503
+    },
+    "NW": {
+     "gentle": 2465,
+     "steep": 2471
+    }
+   },
+   "fit_on_all_swiss": {
+    "all_cells": 0.991,
+    "cells_near_limit": 0.97
+   },
+   "edge_cells_per_km2_below": {
+    "bafu_swiss": 102.1,
+    "derived_french": 24.3
+   },
+   "area_below_limit_ha_core_box": {
+    "bafu_swiss": 1351.1,
+    "derived_french": 3206.8
+   }
+  }
+ }
+}

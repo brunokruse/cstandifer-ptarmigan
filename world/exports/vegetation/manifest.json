@@ -47,7 +47,7 @@
    "sides": {
     "ch": {
      "status": "missing",
-     "reason": "No forest outline for the Swiss side in the 1860s. Dufour and Siegfried maps are symbols only (method A: no tracing).",
+     "reason": "No forest outline for the Swiss side in the 1860s. The scene uses a forest map derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows (block forest_derived_ch), labelled placeholder.",
      "files": null
     },
     "fr": {
@@ -775,6 +775,145 @@
    "2070-2099_rcp26": 1021.6,
    "2070-2099_rcp45": 1209.7,
    "2070-2099_rcp85": 1351.8
+  }
+ },
+ "timberline_derived_fr": {
+  "what": "French-side forest limit derived by us from the Swiss FOEN model by elevation and aspect; not a published value. For each slope direction, the height of the BAFU limit on the Swiss side of the core box, drawn on the French side. Same meaning as the Swiss line: where climate would allow forest, no people, no shrub forest. Not where trees stand.",
+  "made_by": "world/source/terrain/timberline_derived_fr.py",
+  "sources": [
+   "S293",
+   "S260"
+  ],
+  "derived_from": "timberline_potential",
+  "files": "timberline_<period>_derived_fr_<grid>.png (255 = below the derived limit, French side only); Swiss side: use the BAFU masks in timberline_potential",
+  "status": "scenario",
+  "status_note": "Scenario (Caitlin, 2026-12-07). Not 'projected': no published model covers the French side; this is our transfer of a Swiss projection across the border.",
+  "method": "Aspect from core_10m.tif blurred with a 25 m Gaussian (BAFU used the 25 m DHM25, S260). 8 sectors; per sector the height that best separates BAFU below-limit from above-limit Swiss cells. On the French side the height slides smoothly between sector centres and blends to the all-directions height under 5 degrees of slope. near_1m: the 10 m limit height resampled bilinearly, compared with the 1 m ground. Slope steepness left out (changed the height by less than about 25 m). Assumes the French slopes have the same climate for a given height and aspect as the Swiss slopes a few km away; BAFU also uses July rain, snow-free days and bedrock (S260), which we do not transfer. Details and the split-half check: research/findings/2026-12-07-timberline-derived-fr.json.",
+  "periods": {
+   "1981-2010": {
+    "label": "1981-2010 climate",
+    "status": "placeholder",
+    "note": "Past climate, for comparison and checks only; not meant for display",
+    "limit_m_by_sector": {
+     "N": 2104,
+     "NE": 2110,
+     "E": 2124,
+     "SE": 2133,
+     "S": 2161,
+     "SW": 2157,
+     "W": 2151,
+     "NW": 2119
+    },
+    "limit_m_all_directions": 2117
+   },
+   "2070-2099_rcp26": {
+    "label": "2070-2099, RCP2.6",
+    "status": "scenario",
+    "limit_m_by_sector": {
+     "N": 2223,
+     "NE": 2223,
+     "E": 2237,
+     "SE": 2250,
+     "S": 2257,
+     "SW": 2279,
+     "W": 2242,
+     "NW": 2230
+    },
+    "limit_m_all_directions": 2232,
+    "pathway": "RCP2.6",
+    "model": "DMI_HIRHAM_ECEARTH_EUR11"
+   },
+   "2070-2099_rcp85": {
+    "label": "2070-2099, RCP8.5",
+    "status": "scenario",
+    "limit_m_by_sector": {
+     "N": 2449,
+     "NE": 2465,
+     "E": 2481,
+     "SE": 2504,
+     "S": 2517,
+     "SW": 2510,
+     "W": 2503,
+     "NW": 2471
+    },
+    "limit_m_all_directions": 2469,
+    "pathway": "RCP8.5",
+    "model": "CLMCOM-CCLM5_HADGEM_EUR44"
+   }
+  }
+ },
+ "scrub_timeline": {
+  "what": "Scrub before each side's first scrub map and after its last one: the year each cell's scrub is full grown. Our assumption from the Swiss BFS Arealstatistik series (S274, S275) and the grazing history (S44, S85, S307); rules from research/reviews/forest-2026-12-07-scrub-change.md. Not mapped.",
+  "made_by": "data/scripts/scrub_timeline.py",
+  "files": "scrub_<side>_<before|after>_<grid>.png: 8-bit, value = year - 1850 when the cell's scrub is full grown (0 = there from 1850), 255 = none. before: cells of the side's first scrub map only. after: cells not in the side's last scrub map only. core_10m is 255 inside the near box: read near_1m there.",
+  "map_years": {
+   "ch": [
+    1982,
+    1995,
+    2007,
+    2016
+   ],
+   "fr": [
+    2023
+   ]
+  },
+  "status": "placeholder before today, scenario after today (data.json scrub_timeline)"
+ },
+ "forest_derived_ch": {
+  "what": "Swiss forest standing for 1863, derived by us from the French 1863 to 2023 change, plus forest the 1879 Swiss map shows. Our assumption, not a record: no published forest outline exists for the Swiss side before 1982.",
+  "made_by": "data/scripts/swiss_forest_before_1982.py",
+  "files": "forest_ch_derived_1863_<grid>.png: 255 = forest, Swiss side only. Coverage: side_ch_<grid>.png",
+  "siegfried_files": "forest_siegfried_1879_ch_<grid>.png (world/source/terrain/siegfried_forest.py)",
+  "status": "placeholder",
+  "sources": [
+   "S236",
+   "S273",
+   "S183",
+   "S274",
+   "S275",
+   "S230",
+   "S231",
+   "S265"
+  ],
+  "method": "French change 1863 (IGN Etat-major) to 2023 (OCS GE) per 100 m band and 8 slope directions, pooled where thin; the net share run backwards from the Swiss 1982 Arealstatistik forest, scaled to 119 of 160 years (linear in time: our assumption); fringe and higher cells go first; every Swiss cell of the Siegfried 1878/79 mask forced in. Lost forest placed only where the Siegfried map shows it. data/scripts/swiss_forest_before_1982.py; data/methods.md",
+  "credit": "Siegfried map, ©swisstopo",
+  "licence_note": "swisstopo free geodata terms (credit ©swisstopo); not yet confirmed for the Siegfried layer (same as S230 in research/sources-log.md).",
+  "caveats": [
+   "The French 1863 map's positions are off by 41 to 95 m RMS (S273): the gross gained and lost shares at the upper edge are mostly that error, so the net share is used.",
+   "The French bins end near 2,150 m; Swiss forest above that takes the top French group's value.",
+   "The Siegfried reading under-counts open forest and the upper edge (research/findings/2026-12-07-siegfried-forest.md).",
+   "S265: Siegfried mountain sheets mix rock, scree and forest signs, and changes in mapping rules can fake change.",
+   "The French side is mostly the Chamonix valley (Le Tour, Argentiere); its grazing and tourism history differs from the Trient side.",
+   "The Siegfried reading can spill 40 to 80 m past the map's symbols, so part of the forest that disappears before 1982 (placed only from that reading) may be the tracing, not real loss."
+  ],
+  "stats": {
+   "derived_1863": {
+    "area_ha_core_box": 200.8,
+    "median_m": 1705,
+    "p95_m": 2071,
+    "max_m": 2273,
+    "edge_median_m": 1757,
+    "edge_p95_m": 2091,
+    "area_ha_near_box": 0.6
+   },
+   "siegfried_1879": {
+    "area_ha_core_box": 80.7,
+    "median_m": 1585,
+    "p95_m": 1883,
+    "max_m": 2043,
+    "edge_median_m": 1611,
+    "edge_p95_m": 1902,
+    "area_ha_near_box": 0.6
+   },
+   "arealstatistik_1982": {
+    "area_ha_core_box": 213.9,
+    "median_m": 1759,
+    "p95_m": 2095,
+    "max_m": 2283,
+    "edge_median_m": 1767,
+    "edge_p95_m": 2106,
+    "area_ha_near_box": 0.0
+   }
   }
  }
 }

@@ -13,6 +13,14 @@
 // The mapped patches stay where the maps put them; only their edges move, by up to about 10 m.
 
 import * as THREE from 'three';
+import { loadMaskBytes } from './masks.js';
+
+// The near box: the 2.5 km square around the pass that has the 1 m ground map (ground_near_1m.png), in scene metres.
+// Outside it there is no rock, scree or water map.
+export const NEAR_BOX = { minX: -1250, maxX: 1250, minZ: -1000, maxZ: 1500 };
+export const inNearBox = (x, z) => x >= NEAR_BOX.minX && x < NEAR_BOX.maxX && z >= NEAR_BOX.minZ && z < NEAR_BOX.maxZ;
+const NEAR_BOX_SIZE_M = NEAR_BOX.maxX - NEAR_BOX.minX;
+const BELOW_ROCK_CELL_M = 2; // below_rock_near_2m.png has 2 m cells
 
 // Repeatable pseudo-random numbers, so the same spot always gives the same answer.
 export function hash(ix, iz, seed) {
@@ -39,39 +47,23 @@ const MIX = {
   11: [0, 0, 0, 1], 12: [0, 0, 0, 1],
 };
 
-// One-byte-per-cell picture (red channel) as an array.
-async function loadBytes(url) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  const n = image.width;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = n;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(image, 0, 0);
-  const rgba = ctx.getImageData(0, 0, n, n).data;
-  const bytes = new Uint8Array(n * n);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = rgba[i * 4];
-  return { bytes, n };
-}
-
 export async function loadGroundTypes(heightsUrl, heightAt) {
   const legend = await (await fetch(`${heightsUrl}/ground_near_1m.json`)).json();
-  const [{ bytes: map, n }, below] = await Promise.all([
-    loadBytes(`${heightsUrl}/${legend.file}`),
+  const [{ bytes: map, size: n }, below] = await Promise.all([
+    loadMaskBytes(`${heightsUrl}/${legend.file}`),
     // How far below solid rock or steep ground each spot is, in metres (2 m cells; 255 = not below any).
     // Built by world/source/terrain/below_rock.py.
-    loadBytes(`${heightsUrl}/below_rock_near_2m.png`),
+    loadMaskBytes(`${heightsUrl}/below_rock_near_2m.png`),
   ]);
   function belowRock(x, z) {
-    const col = Math.floor((x + 1250) / 2), row = Math.floor((z + 1000) / 2);
-    if (col < 0 || row < 0 || col >= below.n || row >= below.n) return 255;
-    return below.bytes[row * below.n + col];
+    const col = Math.floor((x - NEAR_BOX.minX) / BELOW_ROCK_CELL_M), row = Math.floor((z - NEAR_BOX.minZ) / BELOW_ROCK_CELL_M);
+    if (col < 0 || row < 0 || col >= below.size || row >= below.size) return 255;
+    return below.bytes[row * below.size + col];
   }
 
-  // Same cells as near_1m: x from -1250, row 0 at the north edge (z = -1000).
+  // Same 1 m cells as near_1m: column 0 at the west edge of the near box, row 0 at its north edge.
   const valueAt = (x, z) => {
-    const col = Math.floor(x + 1250), row = Math.floor(z + 1000);
+    const col = Math.floor(x - NEAR_BOX.minX), row = Math.floor(z - NEAR_BOX.minZ);
     if (col < 0 || row < 0 || col >= n || row >= n) return 0;
     return map[row * n + col];
   };
@@ -142,11 +134,11 @@ export async function loadGroundTypes(heightsUrl, heightAt) {
   // schist to pale granite), alpha = limestone zone. The graphics card blends between pixels and the shader adds its own wander, so edges stay
   // soft. Row 0 is the north edge, as in the map.
   function stonyTexture(step = 4) {
-    const size = Math.round(2500 / step);
+    const size = Math.round(NEAR_BOX_SIZE_M / step);
     const data = new Uint8Array(size * size * 4);
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
-        const x = -1250 + (c + 0.5) * step, z = -1000 + (r + 0.5) * step;
+        const x = NEAR_BOX.minX + (c + 0.5) * step, z = NEAR_BOX.minZ + (r + 0.5) * step;
         const w = atPoint(Math.round(x), Math.round(z));
         const stony = Math.min(1, w[0] + w[1]);
         const i = (r * size + c) * 4;

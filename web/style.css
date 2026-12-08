@@ -23,12 +23,18 @@ body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #
   font-size: 12px; font-weight: 700; opacity: 0; transition: opacity 0.3s;
 }
 
-/* On the projected natural forest limit line: a text tag, so the line never relies on its colour alone */
-#timberline-label {
-  position: fixed; transform: translate(-50%, 60%); pointer-events: none; white-space: nowrap;
+/* On each forest limit line shown, the part nearest the bird: a text tag with the status word, so the line never
+   relies on its look alone */
+#timberline-labels { position: fixed; inset: 0; pointer-events: none; }
+.limit-label {
+  /* Wraps, so the longer French-side tag (derived, not published) stays on screen. */
+  /* main.js places its top-left corner, just below the point on the line, kept inside the window. */
+  position: fixed; pointer-events: none; width: max-content; max-width: 300px; text-align: center;
   padding: 2px 8px; border-radius: 4px; background: rgba(29,35,41,0.82); color: #fff;
   font-size: 12px; font-weight: 600; opacity: 0;
 }
+/* The status tag inside, light on the dark tag */
+.limit-label .status { color: #ffd38a; margin-left: 4px; white-space: nowrap; }
 
 /* Top left: year, elevation, chosen future */
 #corner {
@@ -105,3 +111,30 @@ dialog h2 { margin: 0 0 6px; font-size: 20px; }
 #future-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 #future-buttons button { font: inherit; text-align: left; padding: 10px 12px; cursor: pointer; }
 #future-buttons small { display: block; color: #555; }
+
+/* The map for picking where the bird goes (explore mode) */
+#map-pick { max-width: none; width: min(760px, 94vw); max-height: 96vh; overflow: auto; padding: 14px 18px 12px; }
+#map-pick::backdrop { background: rgba(20, 26, 31, 0.55); }
+.map-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.map-head h2 { margin: 0; }
+#map-close { font: inherit; cursor: pointer; padding: 2px 10px; }
+.map-help { margin: 6px 0 8px; font-size: 13px; color: #33393f; }
+#map-canvas {
+  display: block; width: min(100%, calc(96vh - 250px)); aspect-ratio: 1; margin: 0 auto;
+  border-radius: 6px; cursor: crosshair; outline-offset: 3px;
+}
+#map-readout { margin: 6px 0 4px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+.map-legend { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; }
+.map-legend li { display: flex; align-items: center; gap: 6px; }
+.map-legend li[hidden] { display: none; } /* map-pick.js hides fills this year's map does not use */
+.map-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #8a8580; background: #e6e0cf; }
+.map-note { margin: 4px 0 0; font-size: 12px; color: #4a5560; }
+/* Wide screens: the legend and note beside the map, so the dialog fits a 900 px high screen without scrolling. */
+@media (min-width: 1000px) {
+  #map-pick { width: min(1180px, 96vw); }
+  .map-body { display: flex; gap: 18px; align-items: flex-start; }
+  .map-main { flex: 0 0 auto; width: min(calc(96vh - 120px), calc(96vw - 420px)); }
+  .map-main #map-canvas { width: 100%; }
+  .map-side { flex: 1 1 280px; min-width: 260px; }
+  .map-side .map-legend { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+}

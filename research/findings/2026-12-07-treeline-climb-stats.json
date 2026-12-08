@@ -1,0 +1,165 @@
+{
+ "start_map": {
+  "ch": "Swiss side: BFS Arealstatistik 2016 forest, held to 2023 (2016_ch_forest), the Swiss forest the scene shows",
+  "fr": "French side: IGN OCS GE 2023 forest (2023_fr_forest)"
+ },
+ "rise_by_2100_m": {
+  "low": 26.9,
+  "main": 77.0,
+  "high": 115.5
+ },
+ "sides": {
+  "ch": {
+   "edge_cells": 3446,
+   "edge_height_m": {
+    "median": 1806,
+    "p75": 1961,
+    "max": 2351
+   },
+   "futures": {
+    "action": {
+     "all_edge": {
+      "cells": 3446,
+      "gap_m": {
+       "p25": 167,
+       "median": 382,
+       "p75": 595
+      },
+      "share_already_at_or_above_limit": 0.09,
+      "share_reaching_limit_by_2100": {
+       "low": 0.11,
+       "main": 0.16,
+       "high": 0.2
+      },
+      "distance_to_line_m_median": 530
+     },
+     "highest_quarter_of_edge": {
+      "cells": 862,
+      "gap_m": {
+       "p25": 49,
+       "median": 134,
+       "p75": 212
+      },
+      "share_already_at_or_above_limit": 0.13,
+      "share_reaching_limit_by_2100": {
+       "low": 0.2,
+       "main": 0.32,
+       "high": 0.44
+      },
+      "distance_to_line_m_median": 170
+     },
+     "limit_line_height_m_median": 2229
+    },
+    "usual": {
+     "all_edge": {
+      "cells": 3446,
+      "gap_m": {
+       "p25": 336,
+       "median": 593,
+       "p75": 821
+      },
+      "share_already_at_or_above_limit": 0.07,
+      "share_reaching_limit_by_2100": {
+       "low": 0.1,
+       "main": 0.12,
+       "high": 0.13
+      },
+      "distance_to_line_m_median": 989
+     },
+     "highest_quarter_of_edge": {
+      "cells": 862,
+      "gap_m": {
+       "p25": 219,
+       "median": 325,
+       "p75": 418
+      },
+      "share_already_at_or_above_limit": 0.06,
+      "share_reaching_limit_by_2100": {
+       "low": 0.08,
+       "main": 0.08,
+       "high": 0.08
+      },
+      "distance_to_line_m_median": 601
+     },
+     "limit_line_height_m_median": 2460
+    }
+   }
+  },
+  "fr": {
+   "edge_cells": 14420,
+   "edge_height_m": {
+    "median": 1581,
+    "p75": 1802,
+    "max": 2183
+   },
+   "futures": {
+    "action": {
+     "all_edge": {
+      "cells": 14420,
+      "gap_m": {
+       "p25": 428,
+       "median": 648,
+       "p75": 847
+      },
+      "share_already_at_or_above_limit": 0.0,
+      "share_reaching_limit_by_2100": {
+       "low": 0.0,
+       "main": 0.0,
+       "high": 0.0
+      },
+      "distance_to_line_m_median": 1750
+     },
+     "highest_quarter_of_edge": {
+      "cells": 3605,
+      "gap_m": {
+       "p25": 286,
+       "median": 332,
+       "p75": 382
+      },
+      "share_already_at_or_above_limit": 0.0,
+      "share_reaching_limit_by_2100": {
+       "low": 0.0,
+       "main": 0.0,
+       "high": 0.01
+      },
+      "distance_to_line_m_median": 861
+     },
+     "limit_line_height_m_median": 2241
+    },
+    "usual": {
+     "all_edge": {
+      "cells": 14420,
+      "gap_m": {
+       "p25": 663,
+       "median": 880,
+       "p75": 1075
+      },
+      "share_already_at_or_above_limit": 0.0,
+      "share_reaching_limit_by_2100": {
+       "low": 0.0,
+       "main": 0.0,
+       "high": 0.0
+      },
+      "distance_to_line_m_median": 2331
+     },
+     "highest_quarter_of_edge": {
+      "cells": 3605,
+      "gap_m": {
+       "p25": 518,
+       "median": 570,
+       "p75": 618
+      },
+      "share_already_at_or_above_limit": 0.0,
+      "share_reaching_limit_by_2100": {
+       "low": 0.0,
+       "main": 0.0,
+       "high": 0.0
+      },
+      "distance_to_line_m_median": 1525
+     },
+     "limit_line_height_m_median": 2496
+    }
+   }
+  }
+ }
+}
