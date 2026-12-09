@@ -8,6 +8,7 @@ import { tileTerrain } from './terrain-tiles.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { createBird } from './bird.js';
 import { createGroundDetail } from './ground-detail.js';
+import { warmUp } from './warmup.js';
 import { createFollowCamera } from './camera.js';
 import { createClock } from './clock.js';
 import { renderPanel, renderClock, showEvent, clearHistory } from './hud.js';
@@ -72,7 +73,6 @@ terrain.group.traverse((o) => { if (o.isMesh) o.material.envMapIntensity = SKY_L
 // Cut the terrain into tiles so the parts outside the view are skipped (web/src/terrain-tiles.js). Same look.
 // ?notiles draws the original whole meshes, for comparing.
 if (!new URLSearchParams(location.search).has('notiles')) tileTerrain(terrain.group);
-loading.hidden = true;
 
 // Full credits come from the terrain files themselves, so the screen and the data never disagree.
 const c = terrain.credits;
@@ -248,6 +248,12 @@ window.addEventListener('resize', () => {
 const timer = new THREE.Clock();
 bird.update(0);
 view.snap(bird.mesh, bird.heading());
+
+// Warm-up (warmup.js): build the close-up ground around the bird and draw everything once while "loading" still shows,
+// so the first approach does not stop for a second to prepare its shaders and pictures.
+for (let i = 0; i < 40; i++) groundDetail.update(bird.mesh.position);
+await warmUp(renderer, scene, view.camera, () => renderer.render(scene, view.camera));
+loading.hidden = true;
 
 let lastYear = meta.first_year - 1;
 
